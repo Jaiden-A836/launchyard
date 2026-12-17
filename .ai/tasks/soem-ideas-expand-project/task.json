@@ -1,0 +1,105 @@
+{
+ "slug": "soem-ideas-expand-project",
+ "title": "SOem ideas to expand this project",
+ "goal": "SOem ideas to expand this project:\n1. dev tools speicfc to dev unopitmized builds; doesnt create the gh repo (unless it's a test throwaway repo that can be discarded very easily or automatically), names the porject with 'test<number>' or something else, it is stirctly to see if the tool is owrking correctly\n2. CLI/TUI commands and systems for easily commericlaizing prootypes or things that arent: converting TUI/CLI to GUI, or maybe even docs, etc\n3. Types of software it needs to be able to *at leaast* build and produce relaiably: games (Arcade-like games), tools (general purpose small helper tools/utilities), workflows/things that help with work (this is different from tools and a bit more dynamic), etc you can add more but dont add *too much* and make sure they are relaitively simple but still a bare minmum of decent\n\nWhat im expecting for gnerally of these producable genere's/types of projects for when generated:\n1. Docs are generated\n2. only GUI is present (can vary slightly on the project, which is ok)\n3. Dummy proofing: can user's/beginners use it easily(this mgiht vary, if the tool or something is for experts sepeicfailly, then you can assume a bit more)?\n4. Name is different eveyr gen (so gen systems must be dynamic)\n5. What you do: acutally create these projects by hand (sort of), you bascially pre-write all the code, then you make the algoriths. What the algorithm does(general idea): it takes the modular compoentants and ranodmly creates the product bassed on it's algo etc (thsi is key)\n6. Systems track what is already created, so that it cannot reproduce the exact same thing, pelase add fallback and enhanced systems to ensure this\nAdded (for video games): I would prefer if they have acutal audio, so it will need to be able to synthesize audio via code.. I also think these games need to be strictly GUI, unless a specifc speicalized game is CLI or TUI.\n\nTo do last: please provide 3 test/throwaaawy proejcts(without remote repo) that I can test out and see. then I can provide much better feedback. anotehr hting: add to '.ai/tmp' with pcitures of seveeral throway test gen proejcts so I can see how they look etc",
+ "status": "active",
+ "created": 1797516977.912914,
+ "source": "prompt",
+ "next_id": 10,
+ "steps": [
+  {
+   "id": 1,
+   "text": "Dev tools speicfc to dev unopitmized builds; doesnt create the gh repo (unless it's a test throwaway repo that can be discarded very easily or automatically), names the porject with 'test<number>' or",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  },
+  {
+   "id": 2,
+   "text": "CLI/TUI commands and systems for easily commericlaizing prootypes or things that arent: converting TUI/CLI to GUI, or maybe even docs, etc",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  },
+  {
+   "id": 3,
+   "text": "Types of software it needs to be able to *at leaast* build and produce relaiably: games (Arcade-like games), tools (general purpose small helper tools/utilities), workflows/things that help with work",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  },
+  {
+   "id": 4,
+   "text": "Docs are generated",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  },
+  {
+   "id": 5,
+   "text": "Only GUI is present (can vary slightly on the project, which is ok)",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  },
+  {
+   "id": 6,
+   "text": "Dummy proofing: can user's/beginners use it easily(this mgiht vary, if the tool or something is for experts sepeicfailly, then you can assume a bit more)?",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  },
+  {
+   "id": 7,
+   "text": "Name is different eveyr gen (so gen systems must be dynamic)",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  },
+  {
+   "id": 8,
+   "text": "What you do: acutally create these projects by hand (sort of), you bascially pre-write all the code, then you make the algoriths. What the algorithm does(general idea): it takes the modular compoentan",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  },
+  {
+   "id": 9,
+   "text": "Systems track what is already created, so that it cannot reproduce the exact same thing, pelase add fallback and enhanced systems to ensure this",
+   "state": "todo",
+   "draft": true,
+   "checks": {},
+   "result": null
+  }
+ ],
+ "notes": [],
+ "log": [
+  {
+   "at": 1797518721.491138,
+   "text": "prompt: <task-notification> <task-id>bmx6jpz2u</task-id> <tool-use-id>toolu_014GYoQDJ821F7wfBT6W6K6p</tool-use-id> <output-file>/private/tmp/claude-"
+  },
+  {
+   "at": 1797518939.153592,
+   "text": "edited 3: packs/default/templates/shared/gui.rs.tpl, packs/default/templates/arcade/audio.rs.tpl, src/docs.rs"
+  },
+  {
+   "at": 1797519938.295234,
+   "text": "prompt: PERFECT! # now my feedback ## The good: 1. Sounds work 2. seems profesional enough (i didnt check docs, but since you are better at formatti"
+  }
+ ],
+ "touched": [
+  "packs/default/templates/shared/gui.rs.tpl",
+  "packs/default/templates/arcade/audio.rs.tpl",
+  "src/docs.rs"
+ ],
+ "start_head": "35d0f92b1e402e993b969003ed368fb9dcc8cffd",
+ "updated": 1797519938.2955232
+}

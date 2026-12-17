@@ -1,0 +1,6 @@
+# This computer only: which task is active, half-written files, and the old notes moved from
+# `.agent/` (free-form, no task record).
+active
+*.tmp
+*.lock
+legacy/
