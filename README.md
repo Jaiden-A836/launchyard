@@ -50,14 +50,16 @@ launchyard generate --genre utility --count 1 --out ./products --verify --ship -
 
 | Command | What it does |
 | --- | --- |
-| `list` | Show genres, components and tunables of the pack. |
-| `generate` | Create a batch of unique projects. Options: `--genre`, `--count`, `--seed`, `--os`, `--out`, `--author`, `--registry`, `--desktop-shell`, `--verify`, `--ship`, `--private`, `--owner`. |
-| `check <dir>` | Check a project: release files, secrets, hardcoded paths, `cargo check`, optional tests (`--tests`) and a `--smoke` run. Exit code 3 when problems are found. |
-| `scaffold <dir>` | Create any missing README, LICENSE, `.gitignore`, changelog, CI workflow and launch scripts. Never overwrites a file. |
-| `convert <dir>` | Add a dependency-free local desktop shell (`examples/desktop_shell.rs`) that runs the project from a browser page on `127.0.0.1`. |
-| `ship <dir>` | Initialize git, commit, and run `gh repo create --push`. `--dry-run` prints the commands. Needs `--yes` outside a terminal. |
-| `verify <dir>` | Re-check a folder of generated projects: duplicate names, duplicate code, edited projects, projects missing from the registry. |
-| `registry list \| reserve <name>...` | Inspect the registry or reserve names the factory must never use. |
+| `launchyard list` | Show genres, components and tunables of the pack. |
+| `launchyard generate` | Create a batch of unique projects. Options: `--genre`, `--count`, `--seed`, `--os`, `--out`, `--author`, `--registry`, `--desktop-shell`, `--verify`, `--ship`, `--private`, `--owner`. |
+| `launchyard check <dir>` | Check a project: release files, secrets, hardcoded paths, `cargo check`, optional tests (`--tests`) and a `--smoke` run. Exit code 3 when problems are found. |
+| `launchyard scaffold <dir>` | Create any missing README, LICENSE, `.gitignore`, changelog, CI workflow and launch scripts. Never overwrites a file. |
+| `launchyard convert <dir>` | Add a dependency-free local desktop shell (`examples/desktop_shell.rs`) that runs the project from a browser page on `127.0.0.1`. |
+| `launchyard ship <dir>` | Initialize git, commit, and run `gh repo create --push`. `--dry-run` prints the commands. Needs `--yes` outside a terminal. |
+| `launchyard verify <dir>` | Re-check a folder of generated projects: duplicate names, duplicate code, edited projects, projects missing from the registry. |
+| `launchyard registry list` / `launchyard registry reserve <name>...` | Inspect the registry or reserve names the factory must never use. |
+
+Every option is described in [docs/COMMANDS.md](docs/COMMANDS.md).
 
 Global options: `--json` prints one JSON document (`command`, `ok`, `exit_code`, `summary`, `data`) for scripts and AI agents, `--yes` skips confirmations, `--pack DIR` uses another component pack.
 
