@@ -16,7 +16,7 @@ fn main() -> launchyard::Result<()> {
     let pack = Pack::builtin()?;
     let mut registry = Registry::open(&Registry::default_path(&out))?;
 
-    let mut options = GenerateOptions::new("productivity", &out);
+    let mut options = GenerateOptions::new("workflow", &out);
     options.count = 3;
     options.author = Some("Example Author".to_owned());
 
