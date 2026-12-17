@@ -1,0 +1,14 @@
+/// How `query` reads its argument, shown in the help text.
+pub const QUERY_HELP: &str = "list entries with a tag, for example work or #work";
+
+const SMOKE_ARG: &str = "smoke";
+
+/// Entries whose tag equals `arg` (ignoring case and a leading `#`); an empty
+/// argument matches everything.
+pub fn query<'a>(items: &'a [Item], arg: &str) -> Vec<&'a Item> {
+    let wanted = arg.trim().trim_start_matches('#');
+    items
+        .iter()
+        .filter(|item| wanted.is_empty() || item.tag.eq_ignore_ascii_case(wanted))
+        .collect()
+}

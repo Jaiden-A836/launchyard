@@ -1,0 +1,26 @@
+/// How results are handled, shown in the output header.
+pub const MODE: &str = "preview first: nothing changes until --apply is given";
+
+fn execute(_root: &Path, report: &mut Report, options: &Options) -> io::Result<()> {
+    if options.apply {
+        apply_actions(report)?;
+    }
+    Ok(())
+}
+
+/// A readable summary: counters, then every step, then what happened.
+pub fn render(report: &Report) -> String {
+    let mut out = format!("scanned {} file(s)\n", report.scanned);
+    for (key, value) in &report.counts {
+        out.push_str(&format!("  {key}: {value}\n"));
+    }
+    for action in &report.actions {
+        out.push_str(&format!("  {}\n", format_action(action)));
+    }
+    if report.applied > 0 {
+        out.push_str(&format!("applied {} change(s)\n", report.applied));
+    } else {
+        out.push_str("preview only; run again with --apply to make the changes\n");
+    }
+    out
+}

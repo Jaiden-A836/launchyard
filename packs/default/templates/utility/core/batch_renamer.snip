@@ -1,0 +1,71 @@
+/// What this tool does, shown in the output header.
+pub const TASK: &str = "give files clean, predictable names";
+
+/// Lowercase letters and digits separated by single dashes.
+fn normalize(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.chars() {
+        if c.is_alphanumeric() {
+            out.extend(c.to_lowercase());
+        } else if !out.is_empty() && !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    out.trim_end_matches('-').to_owned()
+}
+
+fn clean_name(path: &Path, prefix: &str) -> String {
+    let stem = path
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let mut name: String = normalize(&stem).chars().take(NAME_MAX).collect();
+    if name.is_empty() {
+        name.push_str("file");
+    }
+    if !prefix.is_empty() && !name.starts_with(prefix) {
+        name.insert_str(0, prefix);
+    }
+    match path.extension() {
+        Some(extension) => format!("{name}.{}", extension.to_string_lossy().to_lowercase()),
+        None => name,
+    }
+}
+
+/// Plan a rename for every file whose name is not already clean, never reusing
+/// a name that exists or is already planned.
+fn analyze(root: &Path, options: &Options) -> io::Result<Report> {
+    let mut report = Report::default();
+    let prefix = match normalize(&options.prefix).as_str() {
+        "" => String::new(),
+        text => format!("{text}-"),
+    };
+    let files = files_in(root)?;
+    let mut used: std::collections::BTreeSet<String> = files.iter().map(|p| file_name(p).to_lowercase()).collect();
+    for path in files {
+        report.scanned += 1;
+        let current = file_name(&path);
+        let wanted = clean_name(&path, &prefix);
+        if wanted == current {
+            report.count("unchanged", 1);
+            continue;
+        }
+        used.remove(&current.to_lowercase());
+        let mut candidate = wanted.clone();
+        let mut suffix = 2;
+        while used.contains(&candidate.to_lowercase()) {
+            candidate = match wanted.rsplit_once('.') {
+                Some((stem, extension)) => format!("{stem}-{suffix}.{extension}"),
+                None => format!("{wanted}-{suffix}"),
+            };
+            suffix += 1;
+        }
+        used.insert(candidate.to_lowercase());
+        report.count("renamed", 1);
+        report.actions.push(Action::Rename {
+            to: path.with_file_name(&candidate),
+            from: path,
+        });
+    }
+    Ok(report)
+}

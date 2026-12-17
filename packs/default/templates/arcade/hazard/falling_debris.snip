@@ -1,0 +1,16 @@
+/// Debris starts somewhere in the upper half and falls at one row per turn.
+fn spawn_hazard(game: &mut Game) {
+    let pos = random_cell(game, 0, HEIGHT / 2);
+    game.hazards.push(Hazard { pos, dx: 0, dy: 1 });
+}
+
+/// Debris that leaves the bottom reappears at the top in a new column.
+fn advance_hazards(game: &mut Game) {
+    for hazard in &mut game.hazards {
+        hazard.pos.y += hazard.dy;
+        if hazard.pos.y >= HEIGHT {
+            hazard.pos.y = 0;
+            hazard.pos.x = snap_x(roll(&mut game.rng, 0, WIDTH - 1));
+        }
+    }
+}

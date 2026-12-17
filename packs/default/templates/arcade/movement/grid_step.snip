@@ -1,0 +1,17 @@
+/// Spawn columns stay on the plain grid.
+fn snap_x(x: i32) -> i32 {
+    x
+}
+
+/// Move one cell per turn in the chosen direction and stop at the walls.
+fn apply_movement(game: &mut Game, input: Input) {
+    let (dx, dy) = match input {
+        Input::Up => (0, -1),
+        Input::Down => (0, 1),
+        Input::Left => (-1, 0),
+        Input::Right => (1, 0),
+        Input::Wait => (0, 0),
+    };
+    game.player.x = (game.player.x + dx).clamp(0, WIDTH - 1);
+    game.player.y = (game.player.y + dy).clamp(0, HEIGHT - 1);
+}

@@ -1,0 +1,42 @@
+[package]
+name = "launchyard"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Mass-produce small, distinct, commercial-ready Rust projects, publish them to GitHub in one step, and reuse the same release tooling as a library."
+license = "MIT"
+readme = "README.md"
+keywords = ["scaffold", "generator", "release", "cli", "tooling"]
+categories = ["command-line-utilities", "development-tools"]
+exclude = [".ai/", ".github/"]
+
+[lib]
+name = "launchyard"
+path = "src/lib.rs"
+
+[[bin]]
+name = "launchyard"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["dep:clap"]
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env"], optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

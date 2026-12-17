@@ -1,0 +1,34 @@
+/// What this tool does, shown in the output header.
+pub const TASK: &str = "sort files into folders by type";
+
+fn category(path: &Path) -> &'static str {
+    let extension = path
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    match extension.as_str() {
+        "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" => "images",
+        "pdf" | "doc" | "docx" | "txt" | "md" | "rtf" => "documents",
+        "rs" | "py" | "js" | "ts" | "c" | "go" | "java" => "code",
+        "zip" | "tar" | "gz" | "7z" => "archives",
+        "log" => "logs",
+        _ => "other",
+    }
+}
+
+/// Plan one move per file into a folder named after its category.
+fn analyze(root: &Path, _options: &Options) -> io::Result<Report> {
+    let mut report = Report::default();
+    for path in files_in(root)? {
+        report.scanned += 1;
+        let folder = category(&path);
+        report.count(folder, 1);
+        let to = root.join(folder).join(file_name(&path));
+        if to.exists() {
+            report.actions.push(Action::Note(format!("skipped {}: already in {folder}", file_name(&path))));
+        } else {
+            report.actions.push(Action::Move { from: path, to });
+        }
+    }
+    Ok(report)
+}

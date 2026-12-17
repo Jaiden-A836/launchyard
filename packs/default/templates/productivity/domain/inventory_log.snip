@@ -1,0 +1,15 @@
+/// What one entry is called.
+pub const NOUN: &str = "item";
+/// What the priority number means.
+pub const PRIORITY_LABEL: &str = "quantity";
+/// Tag given to entries added without one; for inventory the tag is the location.
+pub const DEFAULT_TAG: &str = "storage";
+/// Priority given to entries added without one.
+pub const DEFAULT_PRIORITY: u32 = 1;
+/// Highest accepted priority.
+pub const MAX_PRIORITY: u32 = 9999;
+
+/// One line of text for an entry.
+pub fn describe(item: &Item) -> String {
+    format!("#{} {} x{} @ {}", item.id, item.title, item.priority, item.tag)
+}

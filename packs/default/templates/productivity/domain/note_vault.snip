@@ -1,0 +1,18 @@
+/// What one entry is called.
+pub const NOUN: &str = "note";
+/// What the priority number means.
+pub const PRIORITY_LABEL: &str = "pin level";
+/// Tag given to entries added without one.
+pub const DEFAULT_TAG: &str = "idea";
+/// Priority given to entries added without one.
+pub const DEFAULT_PRIORITY: u32 = 0;
+/// Highest accepted priority.
+pub const MAX_PRIORITY: u32 = 3;
+
+/// One line of text for an entry; pinned notes end with one star per level.
+pub fn describe(item: &Item) -> String {
+    let pins = "*".repeat(item.priority as usize);
+    format!("{}. {} (#{}) {}", item.id, item.title, item.tag, pins)
+        .trim_end()
+        .to_owned()
+}

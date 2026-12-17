@@ -1,0 +1,33 @@
+const GOAL: u32 = @@param.goal@@;
+const HIT_PENALTY: u32 = @@param.penalty@@;
+
+fn spawn_target(game: &mut Game) {
+    let cell = random_cell(game, 0, HEIGHT - 1);
+    game.targets.push(cell);
+}
+
+fn spawn_targets(game: &mut Game) {
+    for _ in 0..TARGET_COUNT {
+        spawn_target(game);
+    }
+}
+
+/// Targets are worth ten points and respawn. A hazard hit costs points. When the
+/// turns run out the game is won if the score reached the goal.
+fn evaluate_rules(game: &mut Game) {
+    let collected = game.collect_targets();
+    game.score += collected as u32 * 10;
+    for _ in 0..collected {
+        spawn_target(game);
+    }
+    if game.hazard_hit() {
+        game.score = game.score.saturating_sub(HIT_PENALTY);
+    }
+    if game.turn >= TURN_LIMIT {
+        game.status = if game.score >= GOAL {
+            Status::Won
+        } else {
+            Status::Lost
+        };
+    }
+}

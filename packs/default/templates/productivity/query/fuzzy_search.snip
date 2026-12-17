@@ -1,0 +1,16 @@
+/// How `query` reads its argument, shown in the help text.
+pub const QUERY_HELP: &str = "find entries whose title or tag contains the text, ignoring case";
+
+const SMOKE_ARG: &str = "item";
+
+/// Entries whose title or tag contains `arg`, ignoring case. An empty argument
+/// matches everything.
+pub fn query<'a>(items: &'a [Item], arg: &str) -> Vec<&'a Item> {
+    let needle = arg.trim().to_lowercase();
+    items
+        .iter()
+        .filter(|item| {
+            item.title.to_lowercase().contains(&needle) || item.tag.to_lowercase().contains(&needle)
+        })
+        .collect()
+}

@@ -1,0 +1,38 @@
+const MAX_SPEED: i32 = @@param.max_speed@@;
+
+/// Spawn columns stay on the plain grid.
+fn snap_x(x: i32) -> i32 {
+    x
+}
+
+/// Input accelerates the player, momentum carries them on, and friction slows
+/// them down on any axis without input. Hitting a wall stops that axis.
+fn apply_movement(game: &mut Game, input: Input) {
+    let (ax, ay) = match input {
+        Input::Up => (0, -1),
+        Input::Down => (0, 1),
+        Input::Left => (-1, 0),
+        Input::Right => (1, 0),
+        Input::Wait => (0, 0),
+    };
+    let accelerate = |speed: i32, push: i32| {
+        if push == 0 {
+            speed - speed.signum()
+        } else {
+            (speed + push).clamp(-MAX_SPEED, MAX_SPEED)
+        }
+    };
+    let (mut vx, mut vy) = game.velocity;
+    vx = accelerate(vx, ax);
+    vy = accelerate(vy, ay);
+    let (nx, ny) = (game.player.x + vx, game.player.y + vy);
+    if !(0..WIDTH).contains(&nx) {
+        vx = 0;
+    }
+    if !(0..HEIGHT).contains(&ny) {
+        vy = 0;
+    }
+    game.player.x = nx.clamp(0, WIDTH - 1);
+    game.player.y = ny.clamp(0, HEIGHT - 1);
+    game.velocity = (vx, vy);
+}

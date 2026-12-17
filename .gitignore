@@ -1,0 +1,7 @@
+/target
+/.ai/tmp/
+/launchyard-output/
+/launchyard-example-output/
+.DS_Store
+*.swp
+.env

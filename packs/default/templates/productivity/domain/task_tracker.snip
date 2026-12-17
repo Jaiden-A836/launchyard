@@ -1,0 +1,15 @@
+/// What one entry is called.
+pub const NOUN: &str = "task";
+/// What the priority number means.
+pub const PRIORITY_LABEL: &str = "priority";
+/// Tag given to entries added without one.
+pub const DEFAULT_TAG: &str = "todo";
+/// Priority given to entries added without one.
+pub const DEFAULT_PRIORITY: u32 = 3;
+/// Highest accepted priority.
+pub const MAX_PRIORITY: u32 = 5;
+
+/// One line of text for an entry.
+pub fn describe(item: &Item) -> String {
+    format!("[{}] P{} #{} {}", item.id, item.priority, item.tag, item.title)
+}

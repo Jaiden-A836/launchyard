@@ -1,0 +1,24 @@
+const SPARK_PERIOD: u32 = @@param.spark_period@@;
+
+/// Sparks appear in the top third of the field.
+fn spawn_hazard(game: &mut Game) {
+    let pos = random_cell(game, 0, HEIGHT / 3);
+    game.hazards.push(Hazard { pos, dx: 0, dy: 0 });
+}
+
+/// Every few turns each spark takes one step along the longer axis towards the player.
+#[allow(unknown_lints, clippy::manual_is_multiple_of)]
+fn advance_hazards(game: &mut Game) {
+    if game.turn % SPARK_PERIOD != 0 {
+        return;
+    }
+    let target = game.player;
+    for hazard in &mut game.hazards {
+        let (dx, dy) = (target.x - hazard.pos.x, target.y - hazard.pos.y);
+        if dx.abs() >= dy.abs() {
+            hazard.pos.x += dx.signum();
+        } else {
+            hazard.pos.y += dy.signum();
+        }
+    }
+}

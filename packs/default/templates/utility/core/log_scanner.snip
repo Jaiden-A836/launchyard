@@ -1,0 +1,37 @@
+/// What this tool does, shown in the output header.
+pub const TASK: &str = "count errors and warnings in log files";
+
+fn is_log_file(path: &Path) -> bool {
+    path.extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .is_some_and(|e| e == "log" || e == "txt")
+}
+
+/// Read every `.log` and `.txt` file and count lines containing `ERROR` or `WARN`.
+/// The first findings are listed as notes; the rest are only counted. No file changes.
+fn analyze(root: &Path, _options: &Options) -> io::Result<Report> {
+    let mut report = Report::default();
+    for path in files_in(root)?.into_iter().filter(|p| is_log_file(p)) {
+        report.scanned += 1;
+        let text = String::from_utf8_lossy(&fs::read(&path)?).into_owned();
+        for (number, line) in text.lines().enumerate() {
+            let level = if line.contains("ERROR") {
+                "errors"
+            } else if line.contains("WARN") {
+                "warnings"
+            } else {
+                continue;
+            };
+            report.count(level, 1);
+            if report.actions.len() < NOTES_LIMIT {
+                report.actions.push(Action::Note(format!(
+                    "{}:{}: {}",
+                    file_name(&path),
+                    number + 1,
+                    line.trim()
+                )));
+            }
+        }
+    }
+    Ok(report)
+}

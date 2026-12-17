@@ -1,0 +1,32 @@
+const WAVES: u32 = @@param.waves@@;
+
+/// Each wave has one more target than the one before.
+fn spawn_targets(game: &mut Game) {
+    let count = TARGET_COUNT + game.wave as usize - 1;
+    for _ in 0..count {
+        let cell = random_cell(game, 0, HEIGHT - 1);
+        game.targets.push(cell);
+    }
+}
+
+/// Clear every target to finish a wave. Finishing the last wave wins, a hazard
+/// hit or running out of turns loses.
+fn evaluate_rules(game: &mut Game) {
+    game.collect_targets();
+    if game.hazard_hit() {
+        game.status = Status::Lost;
+        return;
+    }
+    if game.targets.is_empty() {
+        game.score += 25 * game.wave;
+        if game.wave >= WAVES {
+            game.status = Status::Won;
+            return;
+        }
+        game.wave += 1;
+        spawn_targets(game);
+    }
+    if game.turn >= TURN_LIMIT {
+        game.status = Status::Lost;
+    }
+}

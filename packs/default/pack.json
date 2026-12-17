@@ -1,0 +1,128 @@
+{
+  "name": "default",
+  "version": "0.1.0",
+  "language": "rust",
+  "genres": {
+    "arcade": {
+      "label": "Simple arcade and retro games",
+      "description": "@@title@@ is a small terminal arcade game with @@slot.movement.name@@ movement, @@slot.hazard.name@@ as hazards and @@slot.rules.name@@ rules. Written in Rust with no dependencies, deterministic by seed, covered by tests, and ready to play with cargo run.",
+      "nouns": ["runner", "breaker", "vanguard", "orbit", "arena", "rally", "drifter", "striker", "labyrinth", "sprint", "cascade", "gauntlet", "harvest", "pursuit", "circuit", "skirmish", "outpost", "voyager", "rampart", "tempest", "dash", "siege", "quest", "bastion"],
+      "params": {
+        "width": {"min": 12, "max": 24},
+        "height": {"min": 8, "max": 14},
+        "turn_limit": {"min": 40, "max": 120},
+        "hazards": {"min": 2, "max": 6},
+        "targets": {"min": 3, "max": 8},
+        "goal": {"min": 30, "max": 90},
+        "penalty": {"min": 3, "max": 8},
+        "waves": {"min": 3, "max": 6},
+        "lanes": {"min": 3, "max": 5},
+        "max_speed": {"min": 2, "max": 3},
+        "spark_period": {"min": 2, "max": 3},
+        "escalation": {"min": 6, "max": 12}
+      },
+      "slots": {
+        "movement": [
+          {"id": "grid_step", "name": "Grid Stepper", "desc": "Discrete 4-way tile movement"},
+          {"id": "lane_switch", "name": "Lane Switcher", "desc": "High-speed dodging between fixed lanes"},
+          {"id": "drift_2d", "name": "2D Momentum Drift", "desc": "Inertia-based coordinate movement"}
+        ],
+        "rules": [
+          {"id": "score_attack", "name": "Score Attack", "desc": "Collect targets before the turns expire"},
+          {"id": "survival_timer", "name": "Survival Timer", "desc": "Outlast escalating hazard waves"},
+          {"id": "wave_clear", "name": "Wave Clear", "desc": "Eliminate all targets in every wave"}
+        ],
+        "hazard": [
+          {"id": "patrol_bots", "name": "Patrol Bots", "desc": "Predictable sweeping obstacles"},
+          {"id": "homing_sparks", "name": "Homing Sparks", "desc": "Hazards that step toward the player"},
+          {"id": "falling_debris", "name": "Falling Debris", "desc": "Top-down vertical rain of hazards"}
+        ],
+        "theme": [
+          {"id": "amber_crt", "name": "Amber CRT", "desc": "Warm amber on near black", "accent": "#FFB000", "bg": "#1A1200"},
+          {"id": "cyber_mint", "name": "Cyber Mint", "desc": "Mint green on deep green", "accent": "#00FFAA", "bg": "#081C15"},
+          {"id": "crimson_grid", "name": "Crimson Grid", "desc": "Crimson on dark wine", "accent": "#FF3366", "bg": "#1A050B"}
+        ]
+      },
+      "files": [
+        {"template": "shared/Cargo.toml.tpl", "output": "Cargo.toml"},
+        {"template": "arcade/lib.rs.tpl", "output": "src/lib.rs"},
+        {"template": "arcade/main.rs.tpl", "output": "src/main.rs"},
+        {"template": "shared/rng.rs.tpl", "output": "src/rng.rs"},
+        {"template": "arcade/cli_test.rs.tpl", "output": "tests/cli.rs"},
+        {"template": "arcade/README.md.tpl", "output": "README.md"}
+      ]
+    },
+    "productivity": {
+      "label": "Productivity and personal managers",
+      "description": "@@title@@ is a command line @@slot.domain.name@@ built in Rust. Entries are kept in a @@slot.storage.name@@ file and found with @@slot.query.name@@. No dependencies, covered by tests, and it runs anywhere cargo runs.",
+      "nouns": ["ledger", "desk", "vault", "board", "folio", "planner", "tracker", "notebook", "registry", "binder", "journal", "docket", "agenda", "almanac", "atlas", "cabinet", "catalog", "checklist", "compass", "diary", "digest", "index", "roster", "shelf"],
+      "params": {
+        "title_max": {"min": 60, "max": 120},
+        "tag_max": {"min": 12, "max": 24},
+        "list_limit": {"min": 20, "max": 100}
+      },
+      "slots": {
+        "domain": [
+          {"id": "task_tracker", "name": "Task Tracker", "desc": "Prioritized actionable items"},
+          {"id": "note_vault", "name": "Note Vault", "desc": "Tagged quick-capture notes"},
+          {"id": "inventory_log", "name": "Inventory Log", "desc": "Local item quantity and location catalog"}
+        ],
+        "storage": [
+          {"id": "json_store", "name": "JSON Lines Store", "desc": "Human-readable local file with one JSON object per line", "file": "items.jsonl"},
+          {"id": "tsv_store", "name": "Tab-Separated Store", "desc": "Compact spreadsheet-friendly local file", "file": "items.tsv"},
+          {"id": "markdown_store", "name": "Markdown Ledger", "desc": "Plain-text Markdown table file", "file": "items.md"}
+        ],
+        "query": [
+          {"id": "tag_filter", "name": "Tag Filter", "desc": "Filter records by tag"},
+          {"id": "fuzzy_search", "name": "Substring Search", "desc": "Case-insensitive keyword lookup"},
+          {"id": "priority_sort", "name": "Priority Sorter", "desc": "Rank entries by urgency or count"}
+        ],
+        "theme": [
+          {"id": "slate_clean", "name": "Slate Clean", "desc": "Sky blue on slate", "accent": "#38BDF8", "bg": "#0F172A"},
+          {"id": "paper_warm", "name": "Paper Warm", "desc": "Amber on warm paper", "accent": "#D97706", "bg": "#FFFBEB"}
+        ]
+      },
+      "files": [
+        {"template": "shared/Cargo.toml.tpl", "output": "Cargo.toml"},
+        {"template": "productivity/lib.rs.tpl", "output": "src/lib.rs"},
+        {"template": "productivity/main.rs.tpl", "output": "src/main.rs"},
+        {"template": "productivity/cli_test.rs.tpl", "output": "tests/cli.rs"},
+        {"template": "productivity/README.md.tpl", "output": "README.md"},
+        {"template": "productivity/gitignore.tpl", "output": ".gitignore"}
+      ]
+    },
+    "utility": {
+      "label": "Workflow and developer utilities",
+      "description": "@@title@@ is a command line utility built in Rust for one job: @@slot.core.name@@. Results go through @@slot.pipeline.name@@ and nothing on disk changes until you pass --apply. No dependencies, covered by tests, and it runs anywhere cargo runs.",
+      "nouns": ["forge", "pipe", "sweep", "watch", "relay", "sorter", "broom", "lens", "harbor", "gauge", "scout", "mill", "loom", "beacon", "valve", "filter", "ranger", "lathe", "anvil", "sentry", "tally", "plane", "chisel", "ferry"],
+      "params": {
+        "notes_limit": {"min": 5, "max": 20},
+        "name_max": {"min": 24, "max": 64},
+        "poll_ticks": {"min": 2, "max": 4}
+      },
+      "slots": {
+        "core": [
+          {"id": "dir_organizer", "name": "Directory Organizer", "desc": "Classify files by extension"},
+          {"id": "batch_renamer", "name": "Batch Renamer", "desc": "Normalize file names with an optional prefix"},
+          {"id": "log_scanner", "name": "Log Scanner", "desc": "Parse files for ERROR and WARN lines"}
+        ],
+        "pipeline": [
+          {"id": "dry_run_first", "name": "Dry-Run Guard", "desc": "Preview actions before applying"},
+          {"id": "report_export", "name": "JSON Report Exporter", "desc": "Emit structured execution summaries"},
+          {"id": "watch_poll", "name": "Snapshot Poller", "desc": "Compare directory state between ticks"}
+        ],
+        "theme": [
+          {"id": "terminal_mono", "name": "Terminal Mono", "desc": "Lime on charcoal", "accent": "#A3E635", "bg": "#111827"},
+          {"id": "cobalt_ops", "name": "Cobalt Ops", "desc": "Cobalt on navy", "accent": "#60A5FA", "bg": "#0B1120"}
+        ]
+      },
+      "files": [
+        {"template": "shared/Cargo.toml.tpl", "output": "Cargo.toml"},
+        {"template": "utility/lib.rs.tpl", "output": "src/lib.rs"},
+        {"template": "utility/main.rs.tpl", "output": "src/main.rs"},
+        {"template": "utility/cli_test.rs.tpl", "output": "tests/cli.rs"},
+        {"template": "utility/README.md.tpl", "output": "README.md"}
+      ]
+    }
+  }
+}

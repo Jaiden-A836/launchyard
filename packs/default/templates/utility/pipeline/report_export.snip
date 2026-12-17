@@ -1,0 +1,55 @@
+/// How results are handled, shown in the output header.
+pub const MODE: &str = "structured: prints a JSON report, changes files only with --apply";
+
+fn execute(_root: &Path, report: &mut Report, options: &Options) -> io::Result<()> {
+    if options.apply {
+        apply_actions(report)?;
+    }
+    Ok(())
+}
+
+fn escape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if c.is_control() => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+fn action_json(action: &Action) -> String {
+    match action {
+        Action::Move { from, to } => format!(
+            "{{\"kind\":\"move\",\"from\":\"{}\",\"to\":\"{}\"}}",
+            escape(&from.display().to_string()),
+            escape(&to.display().to_string())
+        ),
+        Action::Rename { from, to } => format!(
+            "{{\"kind\":\"rename\",\"from\":\"{}\",\"to\":\"{}\"}}",
+            escape(&from.display().to_string()),
+            escape(&to.display().to_string())
+        ),
+        Action::Note(text) => format!("{{\"kind\":\"note\",\"text\":\"{}\"}}", escape(text)),
+    }
+}
+
+/// The whole report as one JSON document.
+pub fn render(report: &Report) -> String {
+    let counts: Vec<String> = report
+        .counts
+        .iter()
+        .map(|(key, value)| format!("\"{}\":{value}", escape(key)))
+        .collect();
+    let actions: Vec<String> = report.actions.iter().map(action_json).collect();
+    format!(
+        "{{\"scanned\":{},\"applied\":{},\"counts\":{{{}}},\"actions\":[{}]}}\n",
+        report.scanned,
+        report.applied,
+        counts.join(","),
+        actions.join(",")
+    )
+}
