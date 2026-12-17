@@ -1,13 +1,21 @@
 # launchyard
 
-Mass-produce small, distinct, commercial-ready Rust projects, publish each one to GitHub in a single step, and reuse the same release tooling as a library in your own projects.
+Mass-produce small, distinct, commercial-ready projects in Rust or Python, publish each one to GitHub in a single step, and reuse the same release tooling as a library in your own projects.
 
 launchyard has two sides:
 
-- **A factory.** Pick a genre (arcade game, productivity tool, developer utility) and launchyard writes complete projects. Every project gets its own name and its own code, plus a README, MIT license, changelog, CI workflow, launch scripts and tests. A registry guarantees that no name and no code is ever produced twice.
+- **A factory.** Pick a genre and launchyard writes complete projects. Every project gets its own name and its own code, plus a README, a documentation page, MIT license, changelog, CI workflow, launch scripts and tests. A registry guarantees that no name and no code is ever produced twice.
 - **A toolbox.** The release steps work on any project: fill in missing release files, scan for secrets and portability problems, build and smoke-test, add a local desktop shell, and create the GitHub repository. All of it is a Rust library you can import.
 
-Generated projects have no dependencies, build with plain `cargo`, pass `cargo fmt --check`, `cargo clippy -- -D warnings` and their own tests, and are different from each other in structure, not only in name.
+| Genre | What it makes | How it looks |
+| --- | --- | --- |
+| `arcade` | A family of small games that get harder every level and keep a high score: a collector, a platformer (jump, stomp, reach the flag), a maze chase (dots, ghosts, power pellets) and a dodging runner. Movement style, hazards and scoring rules are combined at random; `--genre arcade` picks a kind per project, `--genre platformer`, `maze` or `runner` pins one. | Canvas game with on-screen controls and sound and music synthesized by the program itself, in one of five art styles (neon, cartoon, ASCII, pixel, blueprint). |
+| `utility` | Small general-purpose tools that inspect or tidy a folder and preview before changing anything. | Guided form and a plain-language result, in one of five layouts. |
+| `workflow` | Lists that help with work (tasks, notes, inventory) with a choice of storage and search. | Form, search and a list, in one of five layouts. |
+
+Each genre comes in editions: `rust-web` (Rust, window in your browser) and `python-desktop` (Python, native tkinter window). A batch mixes editions, systems (cross-platform, or macOS, Windows or Linux only), art styles and slightly shifted colours, so projects can be alike but are never the same name and code. Java and other languages are extension points, see [docs/EXTENDING.md](docs/EXTENDING.md).
+
+Every project is GUI first (the terminal is only needed to start it) and written for beginners: a demo button where it helps, previews before changes, and readable error messages. Generated projects have no dependencies, build with plain `cargo`, pass `cargo fmt --check`, `cargo clippy -- -D warnings` and their own tests, and are different from each other in structure, not only in name.
 
 ## Install
 
@@ -29,11 +37,14 @@ Requires Rust 1.85 or newer. Publishing needs `git` and the GitHub CLI (`gh`, si
 # See what can be built
 launchyard list
 
-# Make five distinct productivity tools
-launchyard generate --genre productivity --count 5 --out ./products
+# Make five distinct workflow tools
+launchyard generate --genre workflow --count 5 --out ./products
 
 # Build and smoke-run each one as it is created
 launchyard generate --genre arcade --count 3 --out ./products --verify
+
+# Try the tool itself: throwaway projects test1, test2, ... that are built, tested and deleted
+launchyard dev
 
 # Publish a project as a public GitHub repository (preview first)
 launchyard ship ./products/amber-ledger --dry-run
@@ -51,9 +62,11 @@ launchyard generate --genre utility --count 1 --out ./products --verify --ship -
 | Command | What it does |
 | --- | --- |
 | `launchyard list` | Show genres, components and tunables of the pack. |
-| `launchyard generate` | Create a batch of unique projects. Options: `--genre`, `--count`, `--seed`, `--os`, `--out`, `--author`, `--registry`, `--desktop-shell`, `--verify`, `--ship`, `--private`, `--owner`. |
+| `launchyard generate` | Create a batch of unique projects. Options: `--genre`, `--count`, `--seed`, `--os`, `--edition`, `--out`, `--author`, `--registry`, `--desktop-shell`, `--verify`, `--ship`, `--private`, `--owner`. |
 | `launchyard check <dir>` | Check a project: release files, secrets, hardcoded paths, `cargo check`, optional tests (`--tests`) and a `--smoke` run. Exit code 3 when problems are found. |
 | `launchyard scaffold <dir>` | Create any missing README, LICENSE, `.gitignore`, changelog, CI workflow and launch scripts. Never overwrites a file. |
+| `launchyard dev` | Make throwaway test projects named `test<number>`, build and test them with unoptimized builds, then delete them (`--keep` to try them). Never touches GitHub and never publishes. |
+| `launchyard docs <dir>` | Build `docs/index.html` from a project's README: one page with no scripts, ready for GitHub Pages. |
 | `launchyard convert <dir>` | Add a dependency-free local desktop shell (`examples/desktop_shell.rs`) that runs the project from a browser page on `127.0.0.1`. |
 | `launchyard ship <dir>` | Initialize git, commit, and run `gh repo create --push`. `--dry-run` prints the commands. Needs `--yes` outside a terminal. |
 | `launchyard verify <dir>` | Re-check a folder of generated projects: duplicate names, duplicate code, edited projects, projects missing from the registry. |
@@ -121,6 +134,7 @@ Runnable versions are in [`examples/`](examples). Module overview:
 | `scaffold`, `license`, `launchers` | Release files for any project (Rust, Python, Node, other). |
 | `diagnostics` | Release checks, secret scan, build and smoke runs. |
 | `bridge` | Local desktop shell for command line programs. |
+| `docs` | README to a self-contained documentation page. |
 | `publish` | `git` and `gh` repository creation. |
 
 ## Extend it

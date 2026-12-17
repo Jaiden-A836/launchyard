@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::bridge;
+use crate::docs;
 use crate::error::{Error, Result};
 use crate::fingerprint::{self, SourceFile};
 use crate::fsutil;
@@ -49,14 +50,18 @@ pub struct GenerateOptions {
     pub count: usize,
     /// Seed for all random choices.
     pub seed: u64,
-    /// Launch scripts to create.
+    /// Systems the projects support. [`OsTarget::Mixed`] picks one per project.
     pub os_target: OsTarget,
+    /// Edition to build, or `None` to mix editions by their weights.
+    pub edition: Option<String>,
     /// Folder the projects are created in.
     pub out_dir: PathBuf,
     /// Copyright holder for the LICENSE file.
     pub author: Option<String>,
     /// Also write `examples/desktop_shell.rs`.
     pub desktop_shell: bool,
+    /// Make throwaway test projects named `test1`, `test2`, ... for checking the tool itself.
+    pub throwaway: bool,
 }
 
 impl GenerateOptions {
@@ -67,9 +72,11 @@ impl GenerateOptions {
             count: 1,
             seed: 42,
             os_target: OsTarget::All,
+            edition: None,
             out_dir: out_dir.into(),
             author: None,
             desktop_shell: false,
+            throwaway: false,
         }
     }
 }
@@ -89,6 +96,9 @@ pub struct ProjectManifest {
     pub fingerprint: String,
     /// Files covered by the fingerprint.
     pub files: Vec<String>,
+    /// Whether this is a throwaway test project that must never be published.
+    #[serde(default)]
+    pub throwaway: bool,
 }
 
 /// One project written to disk.
@@ -125,32 +135,46 @@ impl<'a> Factory<'a> {
                 "count must be between 1 and {MAX_BATCH}"
             )));
         }
-        let genre = self.pack.genre(&options.genre)?;
+        let keys = self.pack.genre_keys(&options.genre)?;
         fs::create_dir_all(&options.out_dir).map_err(|e| Error::io(&options.out_dir, e))?;
 
         let mut produced = Vec::with_capacity(options.count);
         for index in 1..=options.count as u64 {
             let mut rng = Rng::from_parts(options.seed, index);
-            produced.push(self.generate_one(genre, options, &mut rng)?);
+            let key = rng
+                .pick(&keys)
+                .ok_or_else(|| Error::invalid("the genre has no members"))?
+                .clone();
+            let genre = self.pack.genre(&key)?;
+            produced.push(self.generate_one(&key, genre, options, &mut rng)?);
         }
         Ok(produced)
     }
 
     fn generate_one(
         &mut self,
+        key: &str,
         genre: &Genre,
         options: &GenerateOptions,
         rng: &mut Rng,
     ) -> Result<GeneratedProject> {
         for attempt in 0..MAX_ATTEMPTS {
-            let slug = self.unique_slug(rng, genre, &options.out_dir)?;
+            let edition_id = pick_edition(genre, options.edition.as_deref(), rng)?;
+            let language = genre.edition(&edition_id)?.language.clone();
+            let os_target = pick_platform(options.os_target, rng);
+            let slug = if options.throwaway {
+                self.test_slug(&options.out_dir)
+            } else {
+                self.unique_slug(rng, genre, &options.out_dir)?
+            };
             let mut spec = ProjectSpec {
                 title: names::title(&slug),
                 slug,
-                genre: options.genre.clone(),
+                genre: key.to_owned(),
                 seed: rng.below(1_000_000_000),
-                os_target: options.os_target,
-                language: self.pack.language.clone(),
+                os_target,
+                edition: edition_id,
+                language,
                 components: roll_components(genre, rng),
                 params: roll_params(genre, rng),
                 description: String::new(),
@@ -170,9 +194,16 @@ impl<'a> Factory<'a> {
             return self.write_project(options, spec, files, fingerprint);
         }
         Err(Error::Exhausted(format!(
-            "no new '{}' project after {MAX_ATTEMPTS} attempts; extend the pack with more components or parameters",
-            options.genre
+            "no new '{key}' project after {MAX_ATTEMPTS} attempts; extend the pack with more components or parameters"
         )))
+    }
+
+    /// The lowest `test<number>` that is neither registered nor an existing folder.
+    fn test_slug(&self, out_dir: &Path) -> String {
+        (1..)
+            .map(|number| format!("test{number}"))
+            .find(|slug| !self.registry.has_name(slug) && !out_dir.join(slug).exists())
+            .unwrap_or_else(|| "test0".to_owned())
     }
 
     /// A name that is neither registered nor an existing folder.
@@ -252,6 +283,7 @@ impl<'a> Factory<'a> {
             spec: spec.clone(),
             fingerprint: fingerprint.to_owned(),
             files: files.iter().map(|f| f.path.clone()).collect(),
+            throwaway: options.throwaway,
         };
         let mut json = serde_json::to_string_pretty(&manifest)?;
         json.push('\n');
@@ -263,11 +295,16 @@ impl<'a> Factory<'a> {
                 name: spec.slug.clone(),
                 description: spec.description.clone(),
                 author: options.author.clone(),
-                os_target: options.os_target,
+                os_target: spec.os_target,
             },
         )?;
         let mut scaffolded = report.created;
-        if options.desktop_shell {
+        if let Ok(site) = docs::write_site(dir, false) {
+            if site.written {
+                scaffolded.push(docs::SITE_FILE.to_owned());
+            }
+        }
+        if options.desktop_shell && spec.language == "rust" {
             let shell = bridge::add_desktop_shell(dir, Some(&spec.slug))?;
             scaffolded.push(
                 shell
@@ -280,6 +317,38 @@ impl<'a> Factory<'a> {
         }
         scaffolded.push(MANIFEST_FILE.to_owned());
         Ok(scaffolded)
+    }
+}
+
+/// The edition to build: the requested one, or a weighted pick among the genre's editions.
+fn pick_edition(genre: &Genre, wanted: Option<&str>, rng: &mut Rng) -> Result<String> {
+    if let Some(id) = wanted {
+        genre.edition(id)?;
+        return Ok(id.to_owned());
+    }
+    let total: u64 = genre.editions.values().map(|e| u64::from(e.weight)).sum();
+    let mut ticket = rng.below(total.max(1));
+    for (id, edition) in &genre.editions {
+        let weight = u64::from(edition.weight);
+        if ticket < weight {
+            return Ok(id.clone());
+        }
+        ticket -= weight;
+    }
+    Err(Error::Pack("genre has no editions".into()))
+}
+
+/// The concrete system target: as requested, or for `Mixed` a random pick where most
+/// projects stay cross-platform and some are exclusive to one system.
+fn pick_platform(requested: OsTarget, rng: &mut Rng) -> OsTarget {
+    if requested != OsTarget::Mixed {
+        return requested;
+    }
+    match rng.below(100) {
+        0..=54 => OsTarget::All,
+        55..=69 => OsTarget::Macos,
+        70..=84 => OsTarget::Windows,
+        _ => OsTarget::Linux,
     }
 }
 
@@ -334,13 +403,14 @@ mod tests {
         let mut options = GenerateOptions::new(genre, dir);
         options.count = count;
         options.seed = seed;
+        options.edition = Some("rust-web".into());
         options.author = Some("Test Author".into());
         Factory::new(&pack, registry).generate(&options).unwrap()
     }
 
     #[test]
     fn every_genre_produces_unique_names_and_code() {
-        for genre in ["arcade", "productivity", "utility"] {
+        for genre in ["arcade", "workflow", "utility"] {
             let dir = tempfile::tempdir().unwrap();
             let mut registry = Registry::in_memory();
             let projects = batch(genre, 25, 7, dir.path(), &mut registry);
@@ -378,10 +448,10 @@ mod tests {
 
     #[test]
     fn exhausting_all_combinations_still_yields_distinct_projects() {
-        // "productivity" has 3*3*3*2 = 54 combinations; 70 projects must reuse some.
+        // "workflow" has 3*3*3*2 = 54 combinations; 70 projects must reuse some.
         let dir = tempfile::tempdir().unwrap();
         let mut registry = Registry::in_memory();
-        let projects = batch("productivity", 70, 1, dir.path(), &mut registry);
+        let projects = batch("workflow", 70, 1, dir.path(), &mut registry);
         let prints: BTreeSet<_> = projects.iter().map(|p| p.fingerprint.as_str()).collect();
         assert_eq!(prints.len(), 70);
     }
@@ -443,5 +513,83 @@ mod tests {
         let out = tempfile::tempdir().unwrap();
         let projects = batch("utility", 1, 11, out.path(), &mut registry);
         assert_ne!(projects[0].spec.slug, name);
+    }
+
+    #[test]
+    fn throwaway_projects_are_numbered_and_marked() {
+        let dir = tempfile::tempdir().unwrap();
+        let pack = Pack::builtin().unwrap();
+        let mut registry = Registry::in_memory();
+        let mut options = GenerateOptions::new("utility", dir.path());
+        options.throwaway = true;
+        options.count = 2;
+        let first = Factory::new(&pack, &mut registry)
+            .generate(&options)
+            .unwrap();
+        let names: Vec<&str> = first.iter().map(|p| p.spec.slug.as_str()).collect();
+        assert_eq!(names, ["test1", "test2"]);
+        options.count = 1;
+        let next = Factory::new(&pack, &mut registry)
+            .generate(&options)
+            .unwrap();
+        assert_eq!(next[0].spec.slug, "test3");
+        assert!(read_manifest(&next[0].path).unwrap().throwaway);
+        assert!(next[0].path.join("docs/index.html").is_file());
+    }
+
+    #[test]
+    fn the_arcade_family_produces_every_kind_of_game() {
+        let pack = Pack::builtin().unwrap();
+        let keys = pack.genre_keys("arcade").unwrap();
+        for kind in ["arcade", "platformer", "maze", "runner"] {
+            assert!(keys.iter().any(|k| k == kind), "{kind} is in the family");
+        }
+        assert_eq!(pack.genre_keys("maze").unwrap(), vec!["maze".to_string()]);
+        assert!(pack.genre_keys("nothing").is_err());
+        let mut registry = Registry::in_memory();
+        let dir = tempfile::tempdir().unwrap();
+        let mut options = GenerateOptions::new("arcade", dir.path());
+        options.count = 30;
+        options.seed = 9;
+        let projects = Factory::new(&pack, &mut registry)
+            .generate(&options)
+            .unwrap();
+        let kinds: BTreeSet<&str> = projects.iter().map(|p| p.spec.genre.as_str()).collect();
+        assert_eq!(kinds.len(), 4, "every kind appears: {kinds:?}");
+    }
+
+    #[test]
+    fn mixed_batches_vary_edition_platform_and_style() {
+        let pack = Pack::builtin().unwrap();
+        let mut registry = Registry::in_memory();
+        let dir = tempfile::tempdir().unwrap();
+        let mut options = GenerateOptions::new("arcade", dir.path());
+        options.count = 40;
+        options.seed = 5;
+        options.os_target = OsTarget::Mixed;
+        let projects = Factory::new(&pack, &mut registry)
+            .generate(&options)
+            .unwrap();
+        let editions: BTreeSet<&str> = projects.iter().map(|p| p.spec.edition.as_str()).collect();
+        let systems: BTreeSet<&str> = projects
+            .iter()
+            .map(|p| p.spec.os_target.support_label())
+            .collect();
+        let styles: BTreeSet<&str> = projects
+            .iter()
+            .filter_map(|p| p.spec.components.get("style"))
+            .map(|c| c.id.as_str())
+            .collect();
+        assert_eq!(editions.len(), 2, "both editions appear: {editions:?}");
+        assert!(systems.len() >= 2, "several platforms appear: {systems:?}");
+        assert!(
+            styles.len() >= 3,
+            "several visual styles appear: {styles:?}"
+        );
+        for project in &projects {
+            let python = project.spec.edition == "python-desktop";
+            assert_eq!(python, project.path.join("main.py").is_file());
+            assert_eq!(!python, project.path.join("Cargo.toml").is_file());
+        }
     }
 }

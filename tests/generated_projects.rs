@@ -2,6 +2,9 @@
 //!
 //! These tests invoke `cargo`, so they take a few seconds each.
 
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
+use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use launchyard::diagnostics::{self, AuditOptions};
@@ -20,6 +23,7 @@ fn generate(
     let mut options = GenerateOptions::new(genre, out.path());
     options.count = count;
     options.seed = seed;
+    options.edition = Some("rust-web".into());
     options.author = Some("Test Author".into());
     options.desktop_shell = desktop_shell;
     let projects = Factory::new(&pack, &mut registry)
@@ -80,21 +84,70 @@ fn clippy_and_fmt(project: &GeneratedProject) {
     );
 }
 
+/// Start the built program without opening a browser and fetch its page like a browser would.
+fn window_serves_its_page(project: &GeneratedProject) {
+    let exe = project.path.join("target/debug").join(&project.spec.slug);
+    let mut child = Command::new(exe)
+        .args(["--no-open", "--port", "0"])
+        .current_dir(&project.path)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("the window starts");
+    let mut lines = BufReader::new(child.stdout.take().expect("stdout"));
+    let fetched = (|| {
+        let mut address = String::new();
+        for _ in 0..8 {
+            let mut line = String::new();
+            if lines.read_line(&mut line).ok()? == 0 {
+                return None;
+            }
+            if line.starts_with("http://127.0.0.1:") {
+                address = line.trim().to_owned();
+                break;
+            }
+        }
+        let target = address.strip_prefix("http://")?;
+        let (host, path) = target.split_once('/')?;
+        let mut stream = TcpStream::connect(host).ok()?;
+        write!(stream, "GET /{path} HTTP/1.1\r\nHost: {host}\r\n\r\n").ok()?;
+        let mut answer = String::new();
+        stream.read_to_string(&mut answer).ok()?;
+        Some(answer)
+    })();
+    child.kill().ok();
+    child.wait().ok();
+    let answer =
+        fetched.unwrap_or_else(|| panic!("{} printed no usable address", project.spec.slug));
+    assert!(
+        answer.starts_with("HTTP/1.1 200"),
+        "{}: {answer}",
+        project.spec.slug
+    );
+    assert!(
+        answer.contains("<title>"),
+        "{} served no page",
+        project.spec.slug
+    );
+}
+
 #[test]
 fn arcade_projects_build_pass_their_tests_and_run() {
     let (_out, projects) = generate("arcade", 2, 11, false);
     for project in &projects {
         full_audit(project);
         clippy_and_fmt(project);
+        window_serves_its_page(project);
     }
 }
 
 #[test]
-fn productivity_projects_build_pass_their_tests_and_run() {
-    let (_out, projects) = generate("productivity", 2, 12, false);
+fn workflow_projects_build_pass_their_tests_and_run() {
+    let (_out, projects) = generate("workflow", 2, 12, false);
     for project in &projects {
         full_audit(project);
         clippy_and_fmt(project);
+        window_serves_its_page(project);
     }
 }
 
@@ -104,6 +157,7 @@ fn utility_projects_build_pass_their_tests_and_run() {
     for project in &projects {
         full_audit(project);
         clippy_and_fmt(project);
+        window_serves_its_page(project);
     }
 }
 

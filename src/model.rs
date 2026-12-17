@@ -22,17 +22,19 @@ pub enum OsTarget {
     /// Every supported system.
     #[default]
     All,
+    /// Let the factory pick one concrete target per project. Never stored in a project.
+    Mixed,
 }
 
 impl OsTarget {
     /// Whether launchers for Windows are wanted.
     pub fn includes_windows(self) -> bool {
-        matches!(self, Self::Windows | Self::All)
+        matches!(self, Self::Windows | Self::All | Self::Mixed)
     }
 
     /// Whether POSIX shell launchers are wanted.
     pub fn includes_posix(self) -> bool {
-        matches!(self, Self::Macos | Self::Linux | Self::All)
+        matches!(self, Self::Macos | Self::Linux | Self::All | Self::Mixed)
     }
 
     /// Line ending used for general text files for this target.
@@ -51,6 +53,7 @@ impl fmt::Display for OsTarget {
             Self::Macos => "macos",
             Self::Linux => "linux",
             Self::All => "all",
+            Self::Mixed => "mixed",
         })
     }
 }
@@ -64,8 +67,9 @@ impl FromStr for OsTarget {
             "macos" => Ok(Self::Macos),
             "linux" => Ok(Self::Linux),
             "all" => Ok(Self::All),
+            "mixed" => Ok(Self::Mixed),
             other => Err(Error::invalid(format!(
-                "unknown OS target '{other}' (expected windows, macos, linux or all)"
+                "unknown OS target '{other}' (expected windows, macos, linux, all or mixed)"
             ))),
         }
     }
@@ -118,8 +122,11 @@ pub struct ProjectSpec {
     pub genre: String,
     /// Seed that produced the choices.
     pub seed: u64,
-    /// Launcher targets.
+    /// Systems the project supports: one system, or all of them.
     pub os_target: OsTarget,
+    /// Edition of the genre: the language and interface it was built with.
+    #[serde(default = "default_edition")]
+    pub edition: String,
     /// Language of the generated project.
     pub language: String,
     /// Chosen component per slot.
@@ -130,6 +137,60 @@ pub struct ProjectSpec {
     pub description: String,
 }
 
+fn default_edition() -> String {
+    "rust-web".to_owned()
+}
+
+impl OsTarget {
+    /// Sentence for READMEs, for example `macOS only`.
+    pub fn support_label(self) -> &'static str {
+        match self {
+            Self::Windows => "Windows only",
+            Self::Macos => "macOS only",
+            Self::Linux => "Linux only",
+            Self::All | Self::Mixed => "Windows, macOS and Linux",
+        }
+    }
+
+    /// GitHub Actions runner names to test on.
+    pub fn ci_runners(self) -> &'static str {
+        match self {
+            Self::Windows => "windows-latest",
+            Self::Macos => "macos-latest",
+            Self::Linux => "ubuntu-latest",
+            Self::All | Self::Mixed => "ubuntu-latest, macos-latest, windows-latest",
+        }
+    }
+
+    /// Rust `target_os` value for exclusive targets.
+    pub fn rust_target_os(self) -> Option<&'static str> {
+        match self {
+            Self::Windows => Some("windows"),
+            Self::Macos => Some("macos"),
+            Self::Linux => Some("linux"),
+            Self::All | Self::Mixed => None,
+        }
+    }
+
+    /// Python `sys.platform` prefix for exclusive targets.
+    pub fn python_platform(self) -> Option<&'static str> {
+        match self {
+            Self::Windows => Some("win32"),
+            Self::Macos => Some("darwin"),
+            Self::Linux => Some("linux"),
+            Self::All | Self::Mixed => None,
+        }
+    }
+
+    /// Whether this machine can build and run a project for this target.
+    pub fn runs_here(self) -> bool {
+        match self.rust_target_os() {
+            Some(os) => std::env::consts::OS == os,
+            None => true,
+        }
+    }
+}
+
 impl ProjectSpec {
     /// Stable text key made of the chosen component ids, used to spot repeated combinations.
     pub fn signature(&self) -> String {
@@ -138,7 +199,13 @@ impl ProjectSpec {
             .values()
             .map(|c| format!("{}={}", c.slot, c.id))
             .collect();
-        format!("{}:{}", self.genre, parts.join("+"))
+        format!(
+            "{}@{}/{}:{}",
+            self.genre,
+            self.edition,
+            self.os_target,
+            parts.join("+")
+        )
     }
 
     /// Crate name usable in Rust paths (`amber-orbit` becomes `amber_orbit`).

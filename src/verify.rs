@@ -137,6 +137,7 @@ mod tests {
         let mut registry = Registry::in_memory();
         let mut options = GenerateOptions::new(genre, dir);
         options.count = count;
+        options.edition = Some("rust-web".into());
         options.author = Some("Test".into());
         Factory::new(&pack, &mut registry)
             .generate(&options)
@@ -172,14 +173,10 @@ mod tests {
         let original = project_dirs(dir.path()).unwrap().remove(0);
         let copy = dir.path().join("copy-of-it");
         fs::create_dir_all(copy.join("src")).unwrap();
-        for file in [
-            "launchyard.json",
-            "src/lib.rs",
-            "src/main.rs",
-            "tests/cli.rs",
-            "Cargo.toml",
-            "README.md",
-        ] {
+        let manifest = crate::factory::read_manifest(&original).unwrap();
+        let mut copied = manifest.files.clone();
+        copied.push("launchyard.json".to_owned());
+        for file in &copied {
             if let Some(parent) = copy.join(file).parent() {
                 fs::create_dir_all(parent).unwrap();
             }

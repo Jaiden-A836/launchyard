@@ -33,7 +33,7 @@ fn list_describes_every_genre() {
     let (value, code) = json(&["list"]);
     assert_eq!(code, 0);
     assert_eq!(value["ok"], true);
-    for genre in ["arcade", "productivity", "utility"] {
+    for genre in ["arcade", "workflow", "utility"] {
         assert!(value["data"][genre]["slots"].is_object(), "{genre} missing");
     }
     let (single, _) = json(&["list", "--genre", "utility"]);
@@ -93,20 +93,13 @@ fn verify_fails_after_a_project_is_edited() {
     let out = tempfile::tempdir().expect("tempdir");
     let dir = path_str(out.path());
     let (value, _) = json(&[
-        "generate",
-        "--genre",
-        "productivity",
-        "--count",
-        "1",
-        "--yes",
-        "--out",
-        dir,
+        "generate", "--genre", "workflow", "--count", "1", "--yes", "--out", dir,
     ]);
     let project = value["data"]["projects"][0]["path"]
         .as_str()
         .expect("path")
         .to_owned();
-    let lib = Path::new(&project).join("src/lib.rs");
+    let lib = Path::new(&project).join("README.md");
     let text = fs::read_to_string(&lib).expect("readable");
     fs::write(&lib, format!("{text}\n// local change\n")).expect("writable");
     let (result, code) = json(&["verify", dir]);
@@ -267,4 +260,97 @@ fn bad_arguments_exit_with_code_two() {
     );
     assert_eq!(launchyard(&["--help"]).status.code(), Some(0));
     assert_eq!(launchyard(&["--version"]).status.code(), Some(0));
+}
+
+#[test]
+fn dev_makes_numbered_throwaway_projects_and_cleans_up() {
+    let out = tempfile::tempdir().expect("tempdir");
+    let dir = path_str(out.path());
+    let (made, code) = json(&[
+        "dev",
+        "--genre",
+        "utility",
+        "--count",
+        "2",
+        "--no-audit",
+        "--keep",
+        "--out",
+        dir,
+    ]);
+    assert_eq!(code, 0, "{made}");
+    for name in ["test1", "test2"] {
+        let manifest =
+            fs::read_to_string(out.path().join(name).join("launchyard.json")).expect("manifest");
+        assert!(
+            manifest.contains("\"throwaway\": true"),
+            "{name} is not marked as throwaway"
+        );
+    }
+    assert!(
+        !out.path().join(".launchyard").exists(),
+        "throwaway runs must not keep a registry"
+    );
+
+    let (more, _) = json(&[
+        "dev",
+        "--genre",
+        "arcade",
+        "--no-audit",
+        "--keep",
+        "--out",
+        dir,
+    ]);
+    assert_eq!(more["data"]["projects"][0]["name"], "test3");
+
+    let (refused, code) = json(&["ship", "--dry-run", path_str(&out.path().join("test1"))]);
+    assert_eq!(code, 2, "{refused}");
+    assert!(refused["summary"]
+        .as_str()
+        .expect("summary")
+        .contains("throwaway"));
+
+    let (cleaned, code) = json(&["dev", "--clean", "--out", dir]);
+    assert_eq!(code, 0);
+    assert_eq!(
+        cleaned["data"]["removed"].as_array().expect("array").len(),
+        3
+    );
+}
+
+#[test]
+fn dev_without_keep_leaves_nothing_behind() {
+    let out = tempfile::tempdir().expect("tempdir");
+    let folder = out.path().join("scratch");
+    let (made, code) = json(&[
+        "dev",
+        "--genre",
+        "utility",
+        "--no-audit",
+        "--out",
+        path_str(&folder),
+    ]);
+    assert_eq!(code, 0, "{made}");
+    assert!(!folder.exists());
+}
+
+#[test]
+fn docs_builds_a_page_from_the_readme() {
+    let out = tempfile::tempdir().expect("tempdir");
+    let dir = path_str(out.path());
+    let (made, _) = json(&[
+        "generate", "--genre", "workflow", "--count", "1", "--yes", "--out", dir,
+    ]);
+    let project = made["data"]["projects"][0]["path"]
+        .as_str()
+        .expect("path")
+        .to_owned();
+    let page = Path::new(&project).join("docs").join("index.html");
+    assert!(page.is_file(), "generated projects ship a docs page");
+    fs::remove_file(&page).expect("remove");
+    let (written, code) = json(&["docs", &project]);
+    assert_eq!(code, 0, "{written}");
+    let html = fs::read_to_string(&page).expect("page");
+    assert!(html.contains("<table>") && !html.contains("<script"));
+    let (kept, _) = json(&["docs", &project]);
+    assert_eq!(kept["data"]["written"], false);
 }

@@ -38,7 +38,9 @@
 pub mod bridge;
 #[cfg(feature = "cli")]
 pub mod cli;
+pub mod colors;
 pub mod diagnostics;
+pub mod docs;
 pub mod error;
 pub mod factory;
 pub mod fingerprint;
@@ -50,6 +52,7 @@ pub mod names;
 pub mod pack;
 pub mod process;
 pub mod publish;
+pub mod queue;
 pub mod registry;
 pub mod render;
 pub mod rng;

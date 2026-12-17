@@ -309,6 +309,21 @@ fn find_secret(source: &str) -> Option<&'static str> {
 }
 
 fn run_dynamic_checks(dir: &Path, kind: ProjectKind, options: &AuditOptions, report: &mut Report) {
+    if let Ok(manifest) = crate::factory::read_manifest(dir) {
+        let target = manifest.spec.os_target;
+        if !target.runs_here() {
+            report.push(
+                Severity::Warning,
+                "PLATFORM_SKIPPED",
+                format!(
+                    "built for {} only; not built or run on this system",
+                    target.support_label().trim_end_matches(" only")
+                ),
+                "",
+            );
+            return;
+        }
+    }
     match kind {
         ProjectKind::Rust => {
             if options.build {
@@ -348,6 +363,15 @@ fn run_dynamic_checks(dir: &Path, kind: ProjectKind, options: &AuditOptions, rep
                     "BUILD_FAILED",
                     "python compile check failed",
                 ));
+            }
+            if options.tests && report.build_ok != Some(false) && dir.join("tests").is_dir() {
+                let out = run_step(
+                    dir,
+                    "python3",
+                    &["-m", "unittest", "discover", "-s", "tests", "-q"],
+                    options.timeout,
+                );
+                report.tests_ok = Some(record(report, out, "TESTS_FAILED", "unit tests failed"));
             }
             let entry = ["main.py", "app.py", "cli.py"]
                 .into_iter()

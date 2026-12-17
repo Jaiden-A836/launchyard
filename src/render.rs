@@ -7,6 +7,7 @@ use std::thread;
 
 use serde_json::Value;
 
+use crate::colors;
 use crate::error::{Error, Result};
 use crate::fingerprint::SourceFile;
 use crate::model::ProjectSpec;
@@ -28,6 +29,16 @@ pub fn build_context(pack: &Pack, spec: &ProjectSpec) -> Context {
     ctx.set("genre", &spec.genre);
     ctx.set("seed", spec.seed);
     ctx.set("version", "0.1.0");
+    ctx.set("edition", &spec.edition);
+    ctx.set("language", &spec.language);
+    set_platform(&mut ctx, spec);
+    if let Some(edition) = pack
+        .genres
+        .get(&spec.genre)
+        .and_then(|genre| genre.editions.get(&spec.edition))
+    {
+        ctx.set("edition.label", &edition.label);
+    }
 
     for (name, value) in &spec.params {
         ctx.set(format!("param.{name}"), value);
@@ -37,20 +48,57 @@ pub fn build_context(pack: &Pack, spec: &ProjectSpec) -> Context {
         ctx.set(format!("slot.{slot}.name"), &component.name);
         ctx.set(format!("slot.{slot}.desc"), &component.desc);
         for (key, value) in &component.extra {
-            let text = match value {
+            let mut text = match value {
                 Value::String(s) => s.clone(),
                 other => other.to_string(),
             };
+            if slot == "theme" {
+                // Every project nudges its colours a little, so no two share exact values.
+                let hue = spec.params.get("hue_shift").copied().unwrap_or(0);
+                let tone = spec.params.get("tone_shift").copied().unwrap_or(0);
+                if let Some(shifted) = colors::shift_hex(&text, hue, tone) {
+                    text = shifted;
+                }
+            }
             if let Some(rgb) = hex_to_rgb(&text) {
                 ctx.set(format!("slot.{slot}.{key}_rgb"), rgb);
             }
             ctx.set(format!("slot.{slot}.{key}"), text);
         }
-        if let Some(snippet) = pack.snippet(&spec.genre, slot, &component.id) {
+        if let Some(snippet) = pack.snippet(&spec.genre, &spec.edition, slot, &component.id) {
             ctx.set_snippet(slot.clone(), snippet);
         }
     }
     ctx
+}
+
+/// Variables that describe which systems the project supports.
+fn set_platform(ctx: &mut Context, spec: &ProjectSpec) {
+    let target = spec.os_target;
+    ctx.set("platform.label", target.support_label());
+    ctx.set("platform.ci_runners", target.ci_runners());
+    let rust_guard = target.rust_target_os().map_or_else(String::new, |os| {
+        format!(
+            "#[cfg(not(target_os = \"{os}\"))]\ncompile_error!(\"{} supports {} only.\");",
+            spec.title,
+            target.support_label().trim_end_matches(" only")
+        )
+    });
+    ctx.set("platform.rust_guard", rust_guard);
+    ctx.set(
+        "platform.python_supported",
+        target
+            .python_platform()
+            .map_or_else(|| "()".to_owned(), |name| format!("(\"{name}\",)")),
+    );
+    ctx.set(
+        "platform.exclusive",
+        if target.rust_target_os().is_some() {
+            "yes"
+        } else {
+            "no"
+        },
+    );
 }
 
 /// `#RRGGBB` as `R;G;B` (decimal), the form terminals expect in colour escapes.
@@ -86,22 +134,24 @@ pub fn describe(pack: &Pack, spec: &ProjectSpec) -> Result<String> {
 /// Render every file of the spec's genre. Rust sources are run through `rustfmt`
 /// when it is installed, so the output is already in canonical style.
 pub fn render_project(pack: &Pack, spec: &ProjectSpec) -> Result<Vec<SourceFile>> {
-    let genre = pack.genre(&spec.genre)?;
+    let edition = pack.genre(&spec.genre)?.edition(&spec.edition)?;
     let ctx = build_context(pack, spec);
-    let mut files = Vec::with_capacity(genre.files.len());
-    for file in &genre.files {
+    let mut files = Vec::with_capacity(edition.files.len());
+    for file in &edition.files {
         let source = pack
             .template(&file.template)
             .ok_or_else(|| Error::Pack(format!("missing template '{}'", file.template)))?;
         let mut content = template::render(source, &ctx)
             .map_err(|e| Error::Template(format!("{}: {e}", file.template)))?;
-        if file.output.ends_with(".rs") {
+        let output = template::render(&file.output, &ctx)
+            .map_err(|e| Error::Template(format!("{}: {e}", file.output)))?;
+        if output.ends_with(".rs") {
             if let Some(formatted) = format_rust(&content) {
                 content = formatted;
             }
         }
         files.push(SourceFile {
-            path: file.output.clone(),
+            path: output,
             content,
         });
     }

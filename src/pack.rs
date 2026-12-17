@@ -57,6 +57,30 @@ pub struct FileTemplate {
     pub output: String,
 }
 
+fn one() -> u32 {
+    1
+}
+
+/// One way of building a genre: a language and a user interface with its own files.
+///
+/// Editions of a genre share the slots (the same movement, storage or theme
+/// choices exist in every edition) but have their own templates and snippets.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Edition {
+    /// Human readable label, for example `Rust, browser window`.
+    pub label: String,
+    /// Language of the generated project.
+    pub language: String,
+    /// Relative chance of being picked when editions are mixed.
+    #[serde(default = "one")]
+    pub weight: u32,
+    /// Folder (inside `templates/`) holding this edition's snippets; defaults to the genre key.
+    #[serde(default)]
+    pub snippets: Option<String>,
+    /// Files written for every project of this edition.
+    pub files: Vec<FileTemplate>,
+}
+
 /// A family of projects built from the same slots.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Genre {
@@ -66,13 +90,29 @@ pub struct Genre {
     pub description: String,
     /// Words used as the second half of generated project names.
     pub nouns: Vec<String>,
+    /// Family the genre belongs to. Asking for a family builds a random member of it.
+    #[serde(default)]
+    pub family: Option<String>,
     /// Integer tunables sampled per project.
     #[serde(default)]
     pub params: BTreeMap<String, ParamRange>,
     /// Interchangeable components per slot.
     pub slots: BTreeMap<String, Vec<ComponentDef>>,
-    /// Files written for every project of this genre.
-    pub files: Vec<FileTemplate>,
+    /// The ways this genre can be built, by edition id.
+    pub editions: BTreeMap<String, Edition>,
+}
+
+impl Genre {
+    /// Edition by id.
+    pub fn edition(&self, id: &str) -> Result<&Edition> {
+        self.editions.get(id).ok_or_else(|| {
+            let known: Vec<&str> = self.editions.keys().map(String::as_str).collect();
+            Error::invalid(format!(
+                "unknown edition '{id}' (available: {})",
+                known.join(", ")
+            ))
+        })
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -144,9 +184,15 @@ impl Pack {
         self.templates.get(path).map(String::as_str)
     }
 
-    /// Snippet for a component, if the pack provides one.
-    pub fn snippet(&self, genre: &str, slot: &str, id: &str) -> Option<&str> {
-        self.template(&format!("{genre}/{slot}/{id}.snip"))
+    /// Snippet for a component of an edition, if the pack provides one.
+    pub fn snippet(&self, genre: &str, edition: &str, slot: &str, id: &str) -> Option<&str> {
+        let genre_def = self.genres.get(genre)?;
+        let folder = genre_def
+            .editions
+            .get(edition)
+            .and_then(|e| e.snippets.as_deref())
+            .unwrap_or(genre);
+        self.template(&format!("{folder}/{slot}/{id}.snip"))
     }
 
     /// Genre by key.
@@ -158,6 +204,34 @@ impl Pack {
                 known.join(", ")
             ))
         })
+    }
+
+    /// The genres a request for `key` can build: every member of the family `key`,
+    /// or the genre itself when `key` is not a family.
+    pub fn genre_keys(&self, key: &str) -> Result<Vec<String>> {
+        let members: Vec<String> = self
+            .genres
+            .iter()
+            .filter(|(_, genre)| genre.family.as_deref() == Some(key))
+            .map(|(name, _)| name.clone())
+            .collect();
+        if !members.is_empty() {
+            return Ok(members);
+        }
+        self.genre(key)?;
+        Ok(vec![key.to_owned()])
+    }
+
+    /// Every family name, where a genre without a family is its own family.
+    pub fn families(&self) -> Vec<String> {
+        let mut names: Vec<String> = self
+            .genres
+            .iter()
+            .map(|(key, genre)| genre.family.clone().unwrap_or_else(|| key.clone()))
+            .collect();
+        names.sort();
+        names.dedup();
+        names
     }
 
     /// Check the pack for structural problems.
@@ -182,8 +256,8 @@ impl Pack {
         if genre.nouns.iter().any(|n| !is_word(n)) {
             return fail("nouns must be lowercase ASCII letters".into());
         }
-        if genre.slots.is_empty() || genre.files.is_empty() {
-            return fail("needs at least one slot and one file".into());
+        if genre.slots.is_empty() || genre.editions.is_empty() {
+            return fail("needs at least one slot and one edition".into());
         }
         for (name, range) in &genre.params {
             if !is_identifier(name) || range.min > range.max {
@@ -205,20 +279,47 @@ impl Pack {
                 seen.push(&option.id);
             }
         }
+        for (edition_id, edition) in &genre.editions {
+            self.validate_edition(key, genre, edition_id, edition)?;
+        }
+        Ok(())
+    }
+}
+
+impl Pack {
+    fn validate_edition(
+        &self,
+        key: &str,
+        genre: &Genre,
+        edition_id: &str,
+        edition: &Edition,
+    ) -> Result<()> {
+        let fail = |msg: String| {
+            Err(Error::Pack(format!(
+                "genre '{key}', edition '{edition_id}': {msg}"
+            )))
+        };
+        if !edition_id
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c == '-')
+            || edition_id.is_empty()
+        {
+            return fail("id must be lowercase letters and dashes".into());
+        }
+        if edition.files.is_empty() || edition.weight == 0 {
+            return fail("needs files and a weight of at least 1".into());
+        }
         let mut included: Vec<String> = Vec::new();
-        for file in &genre.files {
+        for file in &edition.files {
             if !is_safe_relative(&file.output) {
                 return fail(format!(
                     "output path '{}' must be relative and stay inside the project",
                     file.output
                 ));
             }
-            let text = self.template(&file.template).ok_or_else(|| {
-                Error::Pack(format!(
-                    "genre '{key}': missing template '{}'",
-                    file.template
-                ))
-            })?;
+            let text = self
+                .template(&file.template)
+                .ok_or_else(|| Error::Pack(format!("missing template '{}'", file.template)))?;
             for slot in template::included_slots(text)? {
                 if !included.contains(&slot) {
                     included.push(slot);
@@ -226,14 +327,13 @@ impl Pack {
             }
         }
         for slot in &included {
-            let options = genre.slots.get(slot).ok_or_else(|| {
-                Error::Pack(format!(
-                    "genre '{key}': templates include unknown slot '{slot}'"
-                ))
-            })?;
+            let options = genre
+                .slots
+                .get(slot)
+                .ok_or_else(|| Error::Pack(format!("templates include unknown slot '{slot}'")))?;
             for option in options {
-                if self.snippet(key, slot, &option.id).is_none() {
-                    return fail(format!("missing snippet {key}/{slot}/{}.snip", option.id));
+                if self.snippet(key, edition_id, slot, &option.id).is_none() {
+                    return fail(format!("missing snippet for {slot}/{}", option.id));
                 }
             }
         }
@@ -286,7 +386,7 @@ mod tests {
     fn builtin_pack_is_valid() {
         let pack = Pack::builtin().expect("built-in pack validates");
         assert!(pack.genres.contains_key("arcade"));
-        assert!(pack.genres.contains_key("productivity"));
+        assert!(pack.genres.contains_key("workflow"));
         assert!(pack.genres.contains_key("utility"));
     }
 
@@ -301,7 +401,7 @@ mod tests {
         sorted.sort_unstable();
         assert_eq!(
             sorted, disk,
-            "update src/pack/builtin.rs when templates change"
+            "the embedded template list is stale; rebuild so build.rs runs again"
         );
     }
 
@@ -332,7 +432,7 @@ mod tests {
         let manifest = r#"{"name":"t","version":"1","genres":{"g":{
             "label":"G","description":"d","nouns":["box"],
             "slots":{"s":[{"id":"a","name":"A","desc":"a"}]},
-            "files":[{"template":"g/main.tpl","output":"src/main.rs"}]}}}"#;
+            "editions":{"rust-web":{"label":"L","language":"rust","files":[{"template":"g/main.tpl","output":"src/main.rs"}]}}}}}"#;
         let mut templates = BTreeMap::new();
         templates.insert("g/main.tpl".to_owned(), "@@> s@@".to_owned());
         let err = Pack::assemble(manifest, templates).unwrap_err();
@@ -344,7 +444,7 @@ mod tests {
         let manifest = r#"{"name":"t","version":"1","genres":{"g":{
             "label":"G","description":"d","nouns":["box"],
             "slots":{"s":[{"id":"a","name":"A","desc":"a"}]},
-            "files":[{"template":"g/main.tpl","output":"../main.rs"}]}}}"#;
+            "editions":{"rust-web":{"label":"L","language":"rust","files":[{"template":"g/main.tpl","output":"../main.rs"}]}}}}}"#;
         let mut templates = BTreeMap::new();
         templates.insert("g/main.tpl".to_owned(), "x".to_owned());
         assert!(Pack::assemble(manifest, templates).is_err());

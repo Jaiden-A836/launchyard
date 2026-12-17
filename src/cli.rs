@@ -3,6 +3,7 @@
 //! `summary` and `data`).
 
 use std::ffi::OsString;
+use std::fs;
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode as ProcessExit;
@@ -12,12 +13,15 @@ use serde_json::{json, Value};
 
 use crate::bridge;
 use crate::diagnostics::{self, AuditOptions, Severity};
+use crate::docs;
 use crate::error::{Error, Result};
 use crate::factory::{read_manifest, Factory, GenerateOptions, GeneratedProject};
 use crate::model::{CommandResult, ExitCode, OsTarget};
 use crate::names;
 use crate::pack::Pack;
+use crate::process;
 use crate::publish::{self, PublishOptions, RepoSpec, Visibility};
+use crate::queue::{self, Pacing};
 use crate::registry::Registry;
 use crate::scaffold::{self, ScaffoldOptions};
 use crate::verify;
@@ -64,12 +68,29 @@ enum Command {
         #[arg(long)]
         bin: Option<String>,
     },
+    /// Build a documentation page (docs/index.html) from a project's README
+    Docs {
+        /// Project folder
+        project_dir: PathBuf,
+        /// Replace an existing page
+        #[arg(long)]
+        force: bool,
+    },
+    /// Make throwaway test projects (test1, test2, ...) to check the tool itself; never touches GitHub
+    Dev(DevArgs),
     /// Check a project: essentials, secrets, build, tests and smoke run
     Check(CheckArgs),
     /// Create any missing README, LICENSE, .gitignore, changelog, CI and launchers
     Scaffold(ScaffoldArgs),
     /// Create a GitHub repository for a project and push it (needs git and gh)
     Ship(ShipArgs),
+    /// Publish every unpublished project in a folder, paced to stay under GitHub's limits
+    ShipAll {
+        /// Folder containing generated projects
+        dir: PathBuf,
+        #[command(flatten)]
+        repo: RepoArgs,
+    },
     /// Check that a folder of generated projects has unique names and code
     Verify {
         /// Folder containing generated projects
@@ -101,6 +122,37 @@ enum RegistryAction {
 }
 
 #[derive(Args)]
+struct DevArgs {
+    /// Genre to build; repeat for several. Default: every genre
+    #[arg(long = "genre")]
+    genres: Vec<String>,
+    /// Projects per genre
+    #[arg(long, default_value_t = 1)]
+    count: usize,
+    /// Seed for all random choices
+    #[arg(long, default_value_t = 1)]
+    seed: u64,
+    /// Systems the projects support: windows, macos, linux, all, or mixed
+    #[arg(long = "os", default_value = "all")]
+    os_target: OsTarget,
+    /// Edition to build (see `list`), or mixed for a random one per project
+    #[arg(long, default_value = "mixed")]
+    edition: String,
+    /// Folder for the throwaway projects
+    #[arg(long, default_value = "./launchyard-dev")]
+    out: PathBuf,
+    /// Keep the projects afterwards so you can try them
+    #[arg(long)]
+    keep: bool,
+    /// Only generate; do not build, test or run them
+    #[arg(long)]
+    no_audit: bool,
+    /// Delete the throwaway projects found in --out and stop
+    #[arg(long)]
+    clean: bool,
+}
+
+#[derive(Args)]
 struct GenerateArgs {
     /// Genre to produce (see `list`)
     #[arg(long, default_value = "arcade")]
@@ -111,9 +163,12 @@ struct GenerateArgs {
     /// Seed for all random choices
     #[arg(long, default_value_t = 42)]
     seed: u64,
-    /// Launch scripts to create: windows, macos, linux or all
-    #[arg(long = "os", default_value = "all")]
+    /// Systems the projects support: windows, macos, linux, all, or mixed (a random choice per project)
+    #[arg(long = "os", default_value = "mixed")]
     os_target: OsTarget,
+    /// Edition to build (see `list`), or mixed for a random one per project
+    #[arg(long, default_value = "mixed")]
+    edition: String,
     /// Output folder
     #[arg(long, default_value = "./launchyard-output")]
     out: PathBuf,
@@ -250,9 +305,12 @@ fn command_name(command: &Command) -> &'static str {
         Command::List { .. } => "list",
         Command::Generate(_) => "generate",
         Command::Convert { .. } => "convert",
+        Command::Docs { .. } => "docs",
+        Command::Dev(_) => "dev",
         Command::Check(_) => "check",
         Command::Scaffold(_) => "scaffold",
         Command::Ship(_) => "ship",
+        Command::ShipAll { .. } => "ship-all",
         Command::Verify { .. } => "verify",
         Command::Registry { .. } => "registry",
     }
@@ -302,9 +360,12 @@ fn dispatch(cli: &Cli) -> Result<Outcome> {
                 vec![line],
             ))
         }
+        Command::Docs { project_dir, force } => docs_command(project_dir, *force),
+        Command::Dev(args) => dev(cli, args),
         Command::Check(args) => check(args),
         Command::Scaffold(args) => scaffold_command(args),
         Command::Ship(args) => ship(cli, args),
+        Command::ShipAll { dir, repo } => ship_all(cli, dir, repo),
         Command::Verify { dir, registry } => verify_command(dir, registry.as_deref()),
         Command::Registry { action, registry } => registry_command(action, registry.as_deref()),
     }
@@ -318,6 +379,9 @@ fn list(pack: &Pack, only: Option<&str>) -> Result<Outcome> {
             continue;
         }
         lines.push(format!("{key}: {}", genre.label));
+        for (id, edition) in &genre.editions {
+            lines.push(format!("  edition {id}: {}", edition.label));
+        }
         for (slot, options) in &genre.slots {
             let ids: Vec<&str> = options.iter().map(|o| o.id.as_str()).collect();
             lines.push(format!("  {slot}: {}", ids.join(", ")));
@@ -370,7 +434,7 @@ fn confirm(question: &str, cli: &Cli, required: bool) -> Result<()> {
 
 fn generate(cli: &Cli, args: &GenerateArgs) -> Result<Outcome> {
     let pack = load_pack(cli)?;
-    pack.genre(&args.genre)?;
+    pack.genre_keys(&args.genre)?;
     let question = format!(
         "Generate {} '{}' project(s) into {}?",
         args.count,
@@ -395,6 +459,7 @@ fn generate(cli: &Cli, args: &GenerateArgs) -> Result<Outcome> {
     options.count = args.count;
     options.seed = args.seed;
     options.os_target = args.os_target;
+    options.edition = edition_choice(&args.edition);
     options.author = args.author.clone();
     options.desktop_shell = args.desktop_shell;
     let projects = Factory::new(&pack, &mut registry).generate(&options)?;
@@ -418,25 +483,6 @@ fn generate(cli: &Cli, args: &GenerateArgs) -> Result<Outcome> {
             );
             entry["verification"] = json!(report);
         }
-        if args.ship {
-            let published = publish_project(project, &args.repo);
-            match published {
-                Ok(report) => {
-                    notes.push(
-                        report
-                            .url
-                            .clone()
-                            .unwrap_or_else(|| report.repository.clone()),
-                    );
-                    entry["repository"] = json!(report);
-                }
-                Err(err) => {
-                    failed += 1;
-                    notes.push(format!("publish FAILED: {err}"));
-                    entry["repository_error"] = json!(err.to_string());
-                }
-            }
-        }
         let suffix = if notes.is_empty() {
             String::new()
         } else {
@@ -444,6 +490,31 @@ fn generate(cli: &Cli, args: &GenerateArgs) -> Result<Outcome> {
         };
         lines.push(format!("{}{suffix}", project.path.display()));
         entries.push(entry);
+    }
+    if args.ship {
+        let finished = queue::run(
+            projects.iter().enumerate().collect::<Vec<_>>(),
+            &Pacing::default(),
+            |(_, project)| publish_project(project, &args.repo),
+            |(_, project)| project.spec.slug.clone(),
+        );
+        for ((index, project), result) in finished {
+            match result {
+                Ok(report) => {
+                    let url = report
+                        .url
+                        .clone()
+                        .unwrap_or_else(|| report.repository.clone());
+                    lines.push(format!("{}: {url}", project.spec.slug));
+                    entries[index]["repository"] = json!(report);
+                }
+                Err(err) => {
+                    failed += 1;
+                    lines.push(format!("{}: publish FAILED: {err}", project.spec.slug));
+                    entries[index]["repository_error"] = json!(err.to_string());
+                }
+            }
+        }
     }
     let data = json!({ "projects": entries, "registry": registry_path });
     let summary = format!(
@@ -463,6 +534,128 @@ fn generate(cli: &Cli, args: &GenerateArgs) -> Result<Outcome> {
         return Ok(outcome);
     }
     Ok(Outcome::ok("generate", summary, data, lines))
+}
+
+/// `mixed` means no fixed edition.
+fn edition_choice(text: &str) -> Option<String> {
+    (!text.eq_ignore_ascii_case("mixed")).then(|| text.to_ascii_lowercase())
+}
+
+fn docs_command(dir: &Path, force: bool) -> Result<Outcome> {
+    let report = docs::write_site(dir, force)?;
+    let summary = if report.written {
+        format!("Wrote {}.", docs::SITE_FILE)
+    } else {
+        format!(
+            "{} already exists; pass --force to replace it.",
+            docs::SITE_FILE
+        )
+    };
+    let lines = vec![report.page.display().to_string()];
+    Ok(Outcome::ok("docs", summary, json!(report), lines))
+}
+
+/// Whether `dir` is a project that launchyard marked as throwaway.
+fn is_throwaway(dir: &Path) -> bool {
+    read_manifest(dir).is_ok_and(|manifest| manifest.throwaway)
+}
+
+fn dev_clean(out: &Path) -> Result<Outcome> {
+    let mut removed = Vec::new();
+    if out.is_dir() {
+        let entries = fs::read_dir(out).map_err(|e| Error::io(out, e))?;
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() && is_throwaway(&path) && fs::remove_dir_all(&path).is_ok() {
+                removed.push(path.display().to_string());
+            }
+        }
+        fs::remove_dir(out).ok();
+    }
+    let summary = format!("Removed {} throwaway project(s).", removed.len());
+    Ok(Outcome::ok(
+        "dev",
+        summary,
+        json!({ "removed": removed }),
+        removed.clone(),
+    ))
+}
+
+fn dev(cli: &Cli, args: &DevArgs) -> Result<Outcome> {
+    if args.clean {
+        return dev_clean(&args.out);
+    }
+    let pack = load_pack(cli)?;
+    let genres: Vec<String> = if args.genres.is_empty() {
+        pack.families()
+    } else {
+        for genre in &args.genres {
+            pack.genre_keys(genre)?;
+        }
+        args.genres.clone()
+    };
+    // Throwaway projects use a registry that is never saved, so they leave no trace.
+    let mut registry = Registry::in_memory();
+    let (mut entries, mut lines, mut failed) = (Vec::new(), Vec::new(), 0usize);
+    let mut made = Vec::new();
+    for genre in &genres {
+        let mut options = GenerateOptions::new(genre, &args.out);
+        options.count = args.count;
+        options.seed = args.seed;
+        options.throwaway = true;
+        options.os_target = args.os_target;
+        options.edition = edition_choice(&args.edition);
+        made.extend(Factory::new(&pack, &mut registry).generate(&options)?);
+    }
+    for project in &made {
+        let name = &project.spec.slug;
+        let verdict = if args.no_audit {
+            entries
+                .push(json!({ "name": name, "genre": project.spec.genre, "path": project.path }));
+            "generated".to_owned()
+        } else {
+            // Debug builds only: the point is to see quickly whether the tool works.
+            let report = diagnostics::audit(
+                &project.path,
+                &AuditOptions {
+                    tests: true,
+                    ..AuditOptions::default()
+                },
+            );
+            failed += usize::from(!report.passed);
+            entries.push(json!({ "name": name, "genre": project.spec.genre, "passed": report.passed, "issues": report.issues }));
+            if report.passed { "passed" } else { "FAILED" }.to_owned()
+        };
+        let place = if args.keep {
+            format!("  {}", project.path.display())
+        } else {
+            String::new()
+        };
+        lines.push(format!("{name} ({}): {verdict}{place}", project.spec.genre));
+    }
+    if !args.keep {
+        for project in &made {
+            if is_throwaway(&project.path) {
+                fs::remove_dir_all(&project.path).ok();
+            }
+        }
+        fs::remove_dir(&args.out).ok();
+    }
+    let kept = if args.keep {
+        " Kept for you to try."
+    } else {
+        " Removed afterwards."
+    };
+    let summary = format!(
+        "Built {} throwaway project(s), {failed} failed.{kept}",
+        made.len()
+    );
+    let mut outcome = Outcome::ok("dev", summary, json!({ "projects": entries }), lines);
+    if failed > 0 {
+        outcome.result.ok = false;
+        outcome.result.exit_code = ExitCode::CheckFailed.into();
+    }
+    Ok(outcome)
 }
 
 fn publish_project(project: &GeneratedProject, repo: &RepoArgs) -> Result<publish::PublishReport> {
@@ -547,9 +740,83 @@ fn scaffold_command(args: &ScaffoldArgs) -> Result<Outcome> {
     Ok(Outcome::ok("scaffold", summary, json!(report), lines))
 }
 
+/// Publish every project in `dir` that has no `origin` remote yet, paced by the queue.
+fn ship_all(cli: &Cli, dir: &Path, repo: &RepoArgs) -> Result<Outcome> {
+    let mut pending: Vec<PathBuf> = fs::read_dir(dir)
+        .map_err(|err| Error::io(dir, err))?
+        .filter_map(|entry| entry.ok().map(|e| e.path()))
+        .filter(|path| path.join("launchyard.json").is_file())
+        .filter(|path| read_manifest(path).is_ok_and(|m| !m.throwaway))
+        .filter(|path| {
+            let timeout = std::time::Duration::from_secs(30);
+            !process::run("git", &["remote", "get-url", "origin"], path, timeout)
+                .is_ok_and(|out| out.success())
+        })
+        .collect();
+    pending.sort();
+    confirm(
+        &format!(
+            "Publish {} project(s) from {} to GitHub?",
+            pending.len(),
+            dir.display()
+        ),
+        cli,
+        true,
+    )?;
+    let total = pending.len();
+    let finished = queue::run(
+        pending,
+        &Pacing::default(),
+        |path| {
+            let args = ShipArgs {
+                project_dir: path.clone(),
+                name: None,
+                description: None,
+                author: None,
+                dry_run: false,
+                repo: RepoArgs {
+                    private: repo.private,
+                    owner: repo.owner.clone(),
+                },
+            };
+            ship_inner(None, &args).map(|outcome| outcome.result.summary)
+        },
+        |path| path.display().to_string(),
+    );
+    let mut lines = Vec::new();
+    let mut failed = 0;
+    for (path, result) in &finished {
+        match result {
+            Ok(summary) => lines.push(format!("{}: {summary}", path.display())),
+            Err(err) => {
+                failed += 1;
+                lines.push(format!("{}: FAILED: {err}", path.display()));
+            }
+        }
+    }
+    let summary = format!("Published {} of {total} project(s).", total - failed);
+    let data = json!({ "published": total - failed, "failed": failed });
+    let mut outcome = Outcome::ok("ship-all", summary, data, lines);
+    if failed > 0 {
+        outcome.result.ok = false;
+        outcome.result.exit_code = ExitCode::CheckFailed.into();
+    }
+    Ok(outcome)
+}
+
 fn ship(cli: &Cli, args: &ShipArgs) -> Result<Outcome> {
+    ship_inner(Some(cli), args)
+}
+
+/// `ask` is the CLI to confirm with; `None` skips the question (the caller asked already).
+fn ship_inner(ask: Option<&Cli>, args: &ShipArgs) -> Result<Outcome> {
     let dir = &args.project_dir;
     let manifest = read_manifest(dir).ok();
+    if manifest.as_ref().is_some_and(|m| m.throwaway) {
+        return Err(Error::invalid(
+            "this is a throwaway test project and is never published; generate a real one with `launchyard generate`",
+        ));
+    }
     let name = args
         .name
         .clone()
@@ -570,7 +837,7 @@ fn ship(cli: &Cli, args: &ShipArgs) -> Result<Outcome> {
         })?;
     publish::validate_description(&description)?;
 
-    if !args.dry_run {
+    if let (false, Some(cli)) = (args.dry_run, ask) {
         confirm(
             &format!(
                 "Create a GitHub repository '{name}' and push {}?",
