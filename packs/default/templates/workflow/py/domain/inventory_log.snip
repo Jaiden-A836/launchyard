@@ -1,0 +1,10 @@
+NOUN = "item"
+PRIORITY_LABEL = "quantity"
+DEFAULT_TAG = "storage"
+DEFAULT_PRIORITY = 1
+MAX_PRIORITY = 9999
+
+
+def describe(item):
+    """One line of text for an entry."""
+    return f"#{item.id} {item.title} x{item.priority} @ {item.tag}"

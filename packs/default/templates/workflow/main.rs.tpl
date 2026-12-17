@@ -1,9 +1,11 @@
-//! Command line front end of @@title@@.
+//! Starts the window of @@title@@, or runs one command for people who prefer the terminal.
 
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use @@snake@@::app::App;
+use @@snake@@::gui::{open_browser, Server};
 use @@snake@@::{
     describe, query, smoke, Store, StoreError, DATA_FILE, DEFAULT_PRIORITY, DEFAULT_TAG, LIST_LIMIT,
     MAX_PRIORITY, NOUN, PRIORITY_LABEL, QUERY_HELP,
@@ -24,6 +26,10 @@ enum Command {
     Query(String),
     Remove(u32),
     Smoke,
+    Window {
+        port: u16,
+        open: bool,
+    },
     Help,
     Version,
 }
@@ -38,7 +44,10 @@ fn help() -> String {
         "@@title@@ - keep a list of {NOUN}s
 
 USAGE:
+    @@slug@@ [--data <FILE>] [--port <N>] [--no-open]
     @@slug@@ [--data <FILE>] <COMMAND>
+
+Without a command the window opens in your browser. Press Ctrl+C here to quit.
 
 COMMANDS:
     add <TITLE> [--tag <TAG>] [--priority <N>]
@@ -47,6 +56,8 @@ COMMANDS:
     query <ARG>     {QUERY_HELP}
     remove <ID>     Delete the {NOUN} with that number
     --smoke         Run a self check in a temporary folder
+    --port <N>      Port for the window (default: any free port)
+    --no-open       Do not open the browser; only print the address
     --help          Show this help
     --version       Show the version
 
@@ -55,13 +66,17 @@ The list is kept in ./data/{DATA_FILE} unless --data or @@upper@@_DATA is set."
 }
 
 fn parse_args<I: Iterator<Item = String>>(mut args: I) -> Result<Cli, String> {
-    let mut data = None;
+    let (mut data, mut port, mut open) = (None, 0u16, true);
     let mut rest: Vec<String> = Vec::new();
     while let Some(arg) = args.next() {
-        if arg == "--data" {
-            data = Some(PathBuf::from(args.next().ok_or("--data needs a file path")?));
-        } else {
-            rest.push(arg);
+        match arg.as_str() {
+            "--data" => data = Some(PathBuf::from(args.next().ok_or("--data needs a file path")?)),
+            "--port" => {
+                let value = args.next().ok_or("--port needs a number")?;
+                port = value.parse().map_err(|_| format!("'{value}' is not a valid port"))?;
+            }
+            "--no-open" => open = false,
+            _ => rest.push(arg),
         }
     }
     let mut rest = rest.into_iter();
@@ -79,7 +94,7 @@ fn parse_args<I: Iterator<Item = String>>(mut args: I) -> Result<Cli, String> {
             Command::Remove(id.parse().map_err(|_| format!("'{id}' is not a valid number"))?)
         }
         Some(other) => return Err(format!("unknown command '{other}'")),
-        None => return Err("missing command".into()),
+        None => Command::Window { port, open },
     };
     Ok(Cli { data, command })
 }
@@ -116,6 +131,16 @@ fn run(cli: Cli) -> Result<(), StoreError> {
     match cli.command {
         Command::Help => println!("{}", help()),
         Command::Version => println!("@@slug@@ {}", env!("CARGO_PKG_VERSION")),
+        Command::Window { port, open } => {
+            let server = Server::bind(port)?;
+            let url = server.url();
+            println!("@@title@@ is running. Open this address if the browser does not start:\n{url}");
+            if open && !open_browser(&url) {
+                println!("The browser could not be started automatically.");
+            }
+            let mut app = App::new(data_path(cli.data));
+            server.serve(None, move |request| app.handle(request))?;
+        }
         Command::Smoke => {
             let dir = std::env::temp_dir().join(format!("@@slug@@-smoke-{}", std::process::id()));
             let outcome = smoke(&dir);
@@ -195,6 +220,13 @@ mod tests {
     }
 
     #[test]
+    fn no_command_opens_the_window() {
+        let cli = parse(&["--port", "9000", "--no-open"]).expect("parses");
+        assert!(matches!(cli.command, Command::Window { port: 9000, open: false }));
+        assert!(matches!(parse(&[]).expect("parses").command, Command::Window { open: true, .. }));
+    }
+
+    #[test]
     fn data_flag_can_come_first() {
         let cli = parse(&["--data", "x.db", "list"]).expect("parses");
         assert_eq!(cli.data, Some(PathBuf::from("x.db")));
@@ -203,8 +235,8 @@ mod tests {
 
     #[test]
     fn rejects_bad_input() {
-        assert!(parse(&[]).is_err());
         assert!(parse(&["add"]).is_err());
+        assert!(parse(&["--port", "x"]).is_err());
         assert!(parse(&["remove", "x"]).is_err());
         assert!(parse(&["frobnicate"]).is_err());
         assert!(parse(&["--data"]).is_err());

@@ -1,0 +1,21 @@
+MAX_LIVES = 1
+TIMER_LABEL = ""
+
+
+def level_ready(game):
+    pass
+
+
+def evaluate_rules(game):
+    """One life only. Fruit appears now and then and is worth a lot; clear the dots to go on."""
+    if game.collect_bonus() > 0:
+        game.score += 100 * game.wave
+    if not game.bonus and game.every(90):
+        cell = random_open_cell(game)
+        if cell is not None:
+            game.bonus.append(cell)
+    if game.tick_on(90, 30):
+        game.bonus = []
+    if not game.targets:
+        game.score += 100 * game.wave
+        next_level(game)

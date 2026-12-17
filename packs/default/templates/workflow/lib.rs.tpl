@@ -1,8 +1,13 @@
-//! @@title@@ keeps a small list of entries on disk.
+//! @@title@@ keeps a small list of entries on disk and shows it in a browser window.
 //!
 //! It manages "@@slot.domain.name@@" (@@slot.domain.desc@@), stores them as
 //! "@@slot.storage.name@@" (@@slot.storage.desc@@) and finds them with
 //! "@@slot.query.name@@" (@@slot.query.desc@@).
+
+@@platform.rust_guard@@
+
+pub mod app;
+pub mod gui;
 
 use std::error::Error;
 use std::fmt;

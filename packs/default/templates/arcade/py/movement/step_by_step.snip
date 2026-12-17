@@ -1,0 +1,14 @@
+WRAP = False
+
+
+def move_player(game, command):
+    """The player moves one cell per key press and stands still otherwise."""
+    dx, dy = DIRECTIONS.get(command, (0, 0))
+    if dx and dy:
+        dx = 0
+    if (dx, dy) == (0, 0):
+        return
+    nxt = neighbor(game, (game.px, game.py), (dx, dy))
+    if nxt is not None:
+        game.px, game.py = nxt
+        game.vx, game.vy = dx, dy

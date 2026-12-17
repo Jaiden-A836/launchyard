@@ -1,0 +1,17 @@
+MAX_LIVES = 2
+TIMER_LABEL = ""
+PUSH_UP = False
+
+
+def evaluate_rules(game):
+    """Coins drift down the field. Each coin in a row is worth more than the last, and a
+    hit resets the streak. Every eighty ticks the game moves up a level."""
+    for _ in range(game.collect_targets()):
+        game.aux[STREAK] += 1
+        game.score += 10 * game.aux[STREAK]
+    game.targets = [(x, y + 1) for x, y in game.targets if y + 1 < HEIGHT]
+    if len(game.targets) < COIN_BASE and game.every(3):
+        game.targets.append(random_cell(game, 0, 0))
+    if game.every(80):
+        game.wave += 1
+        game.event = "level"

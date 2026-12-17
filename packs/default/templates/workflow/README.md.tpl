@@ -2,6 +2,8 @@
 
 @@description@@
 
+**Works on:** @@platform.label@@. **Edition:** @@edition.label@@.
+
 ## What it does
 
 | Part | Choice | What it does |
@@ -11,7 +13,20 @@
 | Search | @@slot.query.name@@ | @@slot.query.desc@@ |
 | Theme | @@slot.theme.name@@ | Accent colour @@slot.theme.accent@@ |
 
-## Install and use
+## Use
+
+You need [Rust](https://rustup.rs). Then, in this folder:
+
+```bash
+cargo run --release
+```
+
+Your browser opens the window: type an entry and press Enter, search with the box, delete with the
+button. If the browser does not open, copy the address printed in the terminal. Press `Ctrl+C` in
+the terminal to quit. The window only listens on `127.0.0.1` and every request needs a random token
+that is part of the printed address.
+
+For the terminal, the same list is available as commands:
 
 ```bash
 cargo run --release -- add "first entry" --tag demo

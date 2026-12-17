@@ -1,0 +1,18 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 1;
+/// Label of the countdown, empty because this game has none.
+pub const TIMER_LABEL: &str = "";
+/// Whether the computer player heads for the top of the field.
+const PUSH_UP: bool = false;
+
+/// Every tick survived scores a point and every hundred ticks the game moves up a level.
+/// Coins are worth twenty-five points.
+fn evaluate_rules(game: &mut Game) {
+    game.score += 1;
+    take_coins(game, 25);
+    top_up_coins(game);
+    if game.every(100) {
+        game.wave += 1;
+        game.event = "level";
+    }
+}

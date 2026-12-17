@@ -1,0 +1,23 @@
+def seed_hazards(game):
+    """A few rocks are already on their way down when the game starts."""
+    for _ in range(HAZARD_BASE):
+        x, y = random_cell(game, 0, HEIGHT // 2)
+        game.hazards.append(Hazard(x, y, 0, 1))
+
+
+def add_hazard(game):
+    """Every level adds one more rock."""
+    x, y = random_cell(game, 0, 0)
+    game.hazards.append(Hazard(x, y, 0, 1))
+
+
+def advance_hazards(game):
+    """Rocks fall every other tick at first and every tick from level three on. New rocks
+    appear at the top more and more often and leave the field at the bottom."""
+    if game.wave >= 3 or game.every(2):
+        for rock in game.hazards:
+            rock.y += rock.dy
+        game.hazards = [rock for rock in game.hazards if rock.y < HEIGHT]
+    if game.every(max(7 - game.wave, 2)):
+        x, y = random_cell(game, 0, 0)
+        game.hazards.append(Hazard(x, y, 0, 1))

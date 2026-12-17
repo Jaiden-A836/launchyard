@@ -1,0 +1,26 @@
+const LANES: i32 = @@param.lanes@@;
+
+fn lane_width() -> i32 {
+    (WIDTH / LANES).max(1)
+}
+
+fn lane_of(x: i32) -> i32 {
+    (x / lane_width()).clamp(0, LANES - 1)
+}
+
+fn lane_center(lane: i32) -> i32 {
+    lane * lane_width() + lane_width() / 2
+}
+
+/// Everything spawns in the middle of a lane.
+fn snap_x(x: i32) -> i32 {
+    lane_center(lane_of(x))
+}
+
+/// Left and right hop to the next lane, up and down move one cell.
+fn move_player(game: &mut Game, input: Input) {
+    let (dx, dy) = input.axis();
+    let lane = (lane_of(game.player.x) + dx).clamp(0, LANES - 1);
+    game.player.x = lane_center(lane);
+    game.player.y = (game.player.y + dy).clamp(0, HEIGHT - 1);
+}

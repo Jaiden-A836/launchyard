@@ -1,0 +1,15 @@
+def spawn_hazard(game):
+    """Each bot patrols its own row from a random column, in a random direction."""
+    rows = max(HEIGHT - 2, 1)
+    row = 1 + (len(game.hazards) * 2) % rows
+    x = snap_x(roll(game.rng, 0, WIDTH - 1))
+    dx = 1 if game.rng.random() < 0.5 else -1
+    game.hazards.append(Hazard(x, row, dx, 0))
+
+
+def advance_hazards(game):
+    """Bots sweep sideways and turn around at the walls."""
+    for hazard in game.hazards:
+        if not 0 <= hazard.x + hazard.dx < WIDTH:
+            hazard.dx = -hazard.dx
+        hazard.x = clamp(hazard.x + hazard.dx, 0, WIDTH - 1)

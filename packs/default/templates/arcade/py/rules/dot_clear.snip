@@ -1,0 +1,13 @@
+MAX_LIVES = 3
+TIMER_LABEL = ""
+
+
+def level_ready(game):
+    pass
+
+
+def evaluate_rules(game):
+    """Eat every dot to clear the maze and move to the next, harder one."""
+    if not game.targets:
+        game.score += 100 * game.wave
+        next_level(game)

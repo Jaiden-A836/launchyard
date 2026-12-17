@@ -1,0 +1,3 @@
+def choose_direction(game, ghost, index, options):
+    """Every ghost heads straight for the player at each junction."""
+    return min(options, key=lambda d: distance(neighbor(game, (ghost.x, ghost.y), d) or (ghost.x, ghost.y), (game.px, game.py)))

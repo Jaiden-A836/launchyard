@@ -1,0 +1,10 @@
+def snap_x(x):
+    """Spawn columns stay on the plain grid."""
+    return x
+
+
+def apply_movement(game, command):
+    """Move one cell per turn in the chosen direction and stop at the walls."""
+    dx, dy = DIRECTIONS.get(command, (0, 0))
+    game.px = clamp(game.px + dx, 0, WIDTH - 1)
+    game.py = clamp(game.py + dy, 0, HEIGHT - 1)

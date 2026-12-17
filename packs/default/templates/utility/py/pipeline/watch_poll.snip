@@ -1,0 +1,46 @@
+MODE = "snapshots: compares the folder before and after, changes files only with --apply"
+
+
+def snapshot(root):
+    """File name and size of every file directly inside `root`."""
+    return {path.name: path.stat().st_size for path in files_in(root)}
+
+
+def differences(before, after):
+    changes = []
+    for name, size in after.items():
+        if name not in before:
+            changes.append(f"+ {name}")
+        elif before[name] != size:
+            changes.append(f"~ {name}")
+    changes += [f"- {name}" for name in before if name not in after]
+    return changes
+
+
+def execute(root, report, options):
+    """Take a snapshot, apply if requested, then poll until the folder stops changing
+    (at most a few ticks) and record what differs from the first snapshot."""
+    start = snapshot(root)
+    if options.apply:
+        apply_actions(report)
+    latest = snapshot(root)
+    for _ in range(POLL_TICKS):
+        time.sleep(0.02)
+        current = snapshot(root)
+        if current == latest:
+            break
+        latest = current
+    report.changes = differences(start, latest)
+
+
+def render(report):
+    """A readable summary including the changes seen between snapshots."""
+    lines = [f"scanned {report.scanned} file(s)"]
+    lines += [f"  {key}: {value}" for key, value in report.counts.items()]
+    lines += [f"  {format_action(action)}" for action in report.actions]
+    if report.changes:
+        lines.append("changes between snapshots:")
+        lines += [f"  {change}" for change in report.changes]
+    else:
+        lines.append("no changes between snapshots")
+    return "\n".join(lines) + "\n"

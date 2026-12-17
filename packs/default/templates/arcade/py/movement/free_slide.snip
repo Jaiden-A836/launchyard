@@ -1,0 +1,19 @@
+MAX_SLIDE = 2
+
+
+def snap_x(x):
+    """Spawn columns stay on the plain grid."""
+    return x
+
+
+def move_player(game, command):
+    """Left and right build up speed and the player slides on; up and down move one cell."""
+    dx, dy = DIRECTIONS.get(command, (0, 0))
+    speed = game.vx
+    speed = speed - sign(speed) if dx == 0 else clamp(speed + dx, -MAX_SLIDE, MAX_SLIDE)
+    nxt = game.px + speed
+    if not 0 <= nxt < WIDTH:
+        speed = 0
+    game.px = clamp(nxt, 0, WIDTH - 1)
+    game.py = clamp(game.py + dy, 0, HEIGHT - 1)
+    game.vx, game.vy = speed, 0

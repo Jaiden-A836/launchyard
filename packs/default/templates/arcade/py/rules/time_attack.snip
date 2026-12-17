@@ -1,0 +1,21 @@
+MAX_LIVES = 3
+TIMER_LABEL = "Time"
+
+
+def level_ready(game):
+    """Every level has a countdown that gets shorter."""
+    game.timer = max(WIDTH * 4 - game.wave * 6, WIDTH * 2)
+
+
+def evaluate_rules(game):
+    """Reach the flag before the time runs out; the time left is added to the score.
+    When the time is up a life is lost and the countdown starts again."""
+    take_coins(game, 10)
+    game.timer -= 1
+    if game.goal == (game.px, game.py):
+        game.score += 100 + max(game.timer, 0)
+        next_level(game)
+    elif game.timer <= 0:
+        lose_life(game)
+        if game.status == RUNNING:
+            level_ready(game)

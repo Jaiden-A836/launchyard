@@ -1,0 +1,17 @@
+MAX_LIVES = 3
+TIMER_LABEL = ""
+
+
+def level_ready(game):
+    """The flag stays hidden until every coin is taken."""
+    game.goal = None
+
+
+def evaluate_rules(game):
+    """Coins are worth fifteen points. Once all are taken the flag appears."""
+    take_coins(game, 15)
+    if not game.targets and game.goal is None:
+        game.goal = goal_cell()
+    if game.goal is not None and game.goal == (game.px, game.py):
+        game.score += 150 + 25 * game.wave
+        next_level(game)

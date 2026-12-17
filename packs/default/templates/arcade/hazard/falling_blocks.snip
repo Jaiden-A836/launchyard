@@ -1,0 +1,33 @@
+/// Blocks start high up at random columns. They cannot be stomped.
+fn spawn_enemies(game: &mut Game, count: usize) {
+    for _ in 0..count {
+        let pos = Pos {
+            x: roll(&mut game.rng, 4, WIDTH - 4),
+            y: roll(&mut game.rng, 0, 3),
+        };
+        game.hazards.push(Hazard::new(pos, 0, 1));
+    }
+}
+
+/// Blocks fall until they hit something and then start again from the top.
+fn advance_hazards(game: &mut Game) {
+    if !game.every(2) && game.wave < 3 {
+        return;
+    }
+    let mut hazards = std::mem::take(&mut game.hazards);
+    for block in &mut hazards {
+        let next = Pos {
+            x: block.pos.x,
+            y: block.pos.y + 1,
+        };
+        if game.is_wall(next) {
+            block.pos = Pos {
+                x: roll(&mut game.rng, 3, WIDTH - 4),
+                y: 0,
+            };
+        } else {
+            block.pos = next;
+        }
+    }
+    game.hazards = hazards;
+}

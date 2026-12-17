@@ -1,0 +1,15 @@
+def spawn_enemies(game, count):
+    """Blocks start high up at random columns. They cannot be stomped."""
+    for _ in range(count):
+        game.hazards.append(Hazard(roll(game.rng, 4, WIDTH - 4), roll(game.rng, 0, 3), 0, 1))
+
+
+def advance_hazards(game):
+    """Blocks fall until they hit something and then start again from the top."""
+    if not game.every(2) and game.wave < 3:
+        return
+    for block in game.hazards:
+        if game.is_wall(block.x, block.y + 1):
+            block.x, block.y = roll(game.rng, 3, WIDTH - 4), 0
+        else:
+            block.y += 1

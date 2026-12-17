@@ -1,0 +1,33 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 3;
+/// Label of the countdown.
+pub const TIMER_LABEL: &str = "Power";
+
+/// Four big pellets sit in the corners of the maze.
+fn level_ready(game: &mut Game) {
+    let corners = [
+        Pos { x: 1, y: 1 },
+        Pos { x: WIDTH - 2, y: 1 },
+        Pos { x: 1, y: HEIGHT - 2 },
+        Pos { x: WIDTH - 2, y: HEIGHT - 2 },
+    ];
+    for corner in corners {
+        if let Some(at) = game.targets.iter().position(|t| *t == corner) {
+            game.targets.remove(at);
+            game.bonus.push(corner);
+        }
+    }
+}
+
+/// A big pellet frightens the ghosts for a while, and frightened ghosts can be eaten.
+/// The maze is cleared when every dot and pellet is gone.
+fn evaluate_rules(game: &mut Game) {
+    if game.collect_bonus() > 0 {
+        game.timer = (40 - 3 * game.wave as i32).max(16);
+        game.score += 50;
+    }
+    if game.targets.is_empty() && game.bonus.is_empty() {
+        game.score += 100 * game.wave;
+        next_level(game);
+    }
+}

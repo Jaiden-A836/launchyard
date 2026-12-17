@@ -1,0 +1,29 @@
+/// A few rocks are already on their way down when the game starts.
+fn seed_hazards(game: &mut Game) {
+    for _ in 0..HAZARD_BASE {
+        let pos = random_cell(game, 0, HEIGHT / 2);
+        game.hazards.push(Hazard::new(pos, 0, 1));
+    }
+}
+
+/// Every level adds one more rock.
+fn add_hazard(game: &mut Game) {
+    let pos = random_cell(game, 0, 0);
+    game.hazards.push(Hazard::new(pos, 0, 1));
+}
+
+/// Rocks fall every other tick at first and every tick from level three on. New rocks
+/// appear at the top more and more often and leave the field at the bottom.
+fn advance_hazards(game: &mut Game) {
+    if game.wave >= 3 || game.every(2) {
+        for rock in &mut game.hazards {
+            rock.pos.y += rock.dy;
+        }
+        game.hazards.retain(|rock| rock.pos.y < HEIGHT);
+    }
+    let period = (7 - game.wave as i32).max(2) as u32;
+    if game.every(period) {
+        let pos = random_cell(game, 0, 0);
+        game.hazards.push(Hazard::new(pos, 0, 1));
+    }
+}

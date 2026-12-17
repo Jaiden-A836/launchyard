@@ -1,0 +1,21 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 3;
+/// Label of the countdown, empty because this game has none.
+pub const TIMER_LABEL: &str = "";
+
+/// The flag stays hidden until every coin is taken.
+fn level_ready(game: &mut Game) {
+    game.goal = None;
+}
+
+/// Coins are worth fifteen points. Once all are taken the flag appears.
+fn evaluate_rules(game: &mut Game) {
+    take_coins(game, 15);
+    if game.targets.is_empty() && game.goal.is_none() {
+        game.goal = Some(goal_cell());
+    }
+    if game.goal.is_some() && game.goal == Some(game.player) {
+        game.score += 150 + 25 * game.wave;
+        next_level(game);
+    }
+}

@@ -1,0 +1,9 @@
+QUERY_HELP = "list entries with a tag, for example work or #work"
+SMOKE_ARG = "smoke"
+
+
+def query(items, arg):
+    """Entries whose tag equals `arg` (ignoring case and a leading #); an empty
+    argument matches everything."""
+    wanted = arg.strip().lstrip("#").lower()
+    return [i for i in items if not wanted or i.tag.lower() == wanted]

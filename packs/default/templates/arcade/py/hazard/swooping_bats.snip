@@ -1,0 +1,25 @@
+def spawn_enemies(game, count):
+    """Bats hover above the ground and can be stomped."""
+    for index in range(count):
+        x = roll(game.rng, 8, WIDTH - 6)
+        y = roll(game.rng, max(HEIGHT - 7, 1), HEIGHT - 3)
+        if (x, y) in game.walls:
+            continue
+        game.hazards.append(Hazard(x, y, 1 if index % 2 == 0 else -1, 1, 1))
+
+
+def advance_hazards(game):
+    """Bats fly sideways, bounce at walls and bob up and down."""
+    if not game.every(2) and game.wave < 4:
+        return
+    low, high = max(HEIGHT - 7, 1), HEIGHT - 3
+    for bat in game.hazards:
+        if game.is_wall(bat.x + bat.dx, bat.y):
+            bat.dx = -bat.dx
+        else:
+            bat.x += bat.dx
+        bobbed = bat.y + bat.dy
+        if bobbed < low or bobbed > high or game.is_wall(bat.x, bobbed):
+            bat.dy = -bat.dy
+        else:
+            bat.y = bobbed

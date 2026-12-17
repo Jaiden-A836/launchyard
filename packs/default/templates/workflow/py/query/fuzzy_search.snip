@@ -1,0 +1,9 @@
+QUERY_HELP = "find entries whose title or tag contains the text, ignoring case"
+SMOKE_ARG = "item"
+
+
+def query(items, arg):
+    """Entries whose title or tag contains `arg`, ignoring case. An empty argument
+    matches everything."""
+    needle = arg.strip().lower()
+    return [i for i in items if needle in i.title.lower() or needle in i.tag.lower()]

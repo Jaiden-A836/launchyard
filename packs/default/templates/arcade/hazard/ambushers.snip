@@ -1,0 +1,16 @@
+/// Every other ghost chases the player; the rest aim four cells ahead of where the player is heading.
+fn choose_direction(game: &mut Game, ghost: Hazard, index: usize, options: &[(i32, i32)]) -> (i32, i32) {
+    let aim = if index & 1 == 0 {
+        game.player
+    } else {
+        Pos {
+            x: (game.player.x + game.velocity.0 * 4).clamp(0, WIDTH - 1),
+            y: (game.player.y + game.velocity.1 * 4).clamp(0, HEIGHT - 1),
+        }
+    };
+    options
+        .iter()
+        .copied()
+        .min_by_key(|dir| distance(neighbor(game, ghost.pos, *dir).unwrap_or(ghost.pos), aim))
+        .unwrap_or((0, 0))
+}

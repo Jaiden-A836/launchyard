@@ -1,53 +1,50 @@
-//! Command line front end of @@title@@.
+//! Starts the window of @@title@@.
 
-use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
-use @@snake@@::{Game, Input, Status, DEFAULT_SEED, HEIGHT, TURN_LIMIT, WIDTH};
+use @@snake@@::app::App;
+use @@snake@@::audio;
+use @@snake@@::gui::{open_browser, Server};
+use @@snake@@::{Game, Status, DEFAULT_SEED};
 
-const ACCENT: &str = "\x1b[38;2;@@slot.theme.accent_rgb@@m";
-const RESET: &str = "\x1b[0m";
-
-const HELP: &str = "@@title@@ - terminal arcade game
+const HELP: &str = "@@title@@ - arcade game with synthesized sound
 
 USAGE:
     @@slug@@ [OPTIONS]
 
 OPTIONS:
     --seed <N>    Seed for the game (default: @@seed@@)
-    --auto        Let the computer player play and print the result
-    --smoke       Run one automatic game and print a JSON summary
+    --port <N>    Port for the window (default: any free port)
+    --no-open     Do not open the browser; only print the address
+    --smoke       Play one automatic game, synthesize the sounds, print a JSON summary
     --help        Show this help
     --version     Show the version
 
-CONTROLS:
-    w a s d       Move up, left, down, right
-    .             Wait one turn
-    q             Quit
-
-Several keys can be typed before pressing Enter.";
+The game opens in your browser. Move with the arrow keys or W A S D,
+press Space to pause. Press Ctrl+C in this window to quit.";
 
 enum Command {
-    Play { seed: u64, auto: bool },
+    Play { seed: u64, port: u16, open: bool },
     Smoke { seed: u64 },
     Help,
     Version,
 }
 
 fn parse_args<I: Iterator<Item = String>>(mut args: I) -> Result<Command, String> {
-    let mut seed = DEFAULT_SEED;
-    let (mut auto, mut smoke) = (false, false);
+    let (mut seed, mut port, mut open, mut smoke) = (DEFAULT_SEED, 0u16, true, false);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--help" | "-h" => return Ok(Command::Help),
             "--version" | "-V" => return Ok(Command::Version),
-            "--auto" => auto = true,
+            "--no-open" => open = false,
             "--smoke" => smoke = true,
             "--seed" => {
                 let value = args.next().ok_or("--seed needs a number")?;
-                seed = value
-                    .parse()
-                    .map_err(|_| format!("'{value}' is not a valid seed"))?;
+                seed = value.parse().map_err(|_| format!("'{value}' is not a valid seed"))?;
+            }
+            "--port" => {
+                let value = args.next().ok_or("--port needs a number")?;
+                port = value.parse().map_err(|_| format!("'{value}' is not a valid port"))?;
             }
             other => return Err(format!("unknown option '{other}'")),
         }
@@ -55,8 +52,38 @@ fn parse_args<I: Iterator<Item = String>>(mut args: I) -> Result<Command, String
     Ok(if smoke {
         Command::Smoke { seed }
     } else {
-        Command::Play { seed, auto }
+        Command::Play { seed, port, open }
     })
+}
+
+fn smoke(seed: u64) -> String {
+    let mut game = Game::new(seed);
+    while game.status == Status::Running {
+        let input = game.auto_input();
+        game.step(input);
+    }
+    let sound_bytes: usize = audio::Effect::ALL
+        .iter()
+        .map(|effect| audio::to_wav(&audio::effect_samples(*effect, seed)).len())
+        .sum::<usize>()
+        + audio::to_wav(&audio::music_samples(seed)).len();
+    format!(
+        "{{\"project\":\"@@slug@@\",\"status\":\"{:?}\",\"score\":{},\"turns\":{},\"sound_bytes\":{sound_bytes}}}",
+        game.status, game.score, game.turn
+    )
+}
+
+fn play(seed: u64, port: u16, open: bool) -> Result<(), String> {
+    let server = Server::bind(port).map_err(|err| format!("cannot start the window: {err}"))?;
+    let url = server.url();
+    println!("@@title@@ is running. Open this address if the browser does not start:\n{url}");
+    if open && !open_browser(&url) {
+        println!("The browser could not be started automatically.");
+    }
+    let mut app = App::new(seed);
+    server
+        .serve(None, move |request| app.handle(request))
+        .map_err(|err| err.to_string())
 }
 
 fn main() -> ExitCode {
@@ -70,67 +97,19 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(Command::Smoke { seed }) => {
-            let game = play_automatically(seed);
-            println!(
-                "{{\"project\":\"@@slug@@\",\"status\":\"{:?}\",\"score\":{},\"turns\":{}}}",
-                game.status, game.score, game.turn
-            );
+            println!("{}", smoke(seed));
             ExitCode::SUCCESS
         }
-        Ok(Command::Play { seed, auto: true }) => {
-            let game = play_automatically(seed);
-            print_board(&game);
-            ExitCode::SUCCESS
-        }
-        Ok(Command::Play { seed, auto: false }) => match play_interactively(seed) {
+        Ok(Command::Play { seed, port, open }) => match play(seed, port, open) {
             Ok(()) => ExitCode::SUCCESS,
-            Err(err) => {
-                eprintln!("error: {err}");
+            Err(message) => {
+                eprintln!("error: {message}");
                 ExitCode::FAILURE
             }
         },
         Err(message) => {
-            eprintln!("error: {message}\n\n{HELP}");
+            eprintln!("error: {message}\n\nUSAGE: @@slug@@ [OPTIONS]  (try --help)");
             ExitCode::from(2)
-        }
-    }
-}
-
-fn play_automatically(seed: u64) -> Game {
-    let mut game = Game::new(seed);
-    while game.status == Status::Running {
-        let input = game.auto_input();
-        game.step(input);
-    }
-    game
-}
-
-fn print_board(game: &Game) {
-    println!("{ACCENT}@@title@@{RESET}  {WIDTH}x{HEIGHT}, {TURN_LIMIT} turns");
-    println!("{ACCENT}{}{RESET}", game.render());
-    println!("{}", game.summary());
-}
-
-fn play_interactively(seed: u64) -> io::Result<()> {
-    let mut game = Game::new(seed);
-    let mut lines = io::stdin().lock().lines();
-    loop {
-        print_board(&game);
-        if game.status != Status::Running {
-            return Ok(());
-        }
-        print!("move [w a s d, . to wait, q to quit]> ");
-        io::stdout().flush()?;
-        let Some(line) = lines.next() else {
-            return Ok(());
-        };
-        for key in line?.chars() {
-            if key.eq_ignore_ascii_case(&'q') {
-                return Ok(());
-            }
-            if let Some(input) = Input::from_char(key) {
-                game.step(input);
-            }
         }
     }
 }
@@ -144,17 +123,28 @@ mod tests {
     }
 
     #[test]
-    fn parses_flags() {
-        assert!(matches!(parse(&["--smoke", "--seed", "7"]), Ok(Command::Smoke { seed: 7 })));
-        assert!(matches!(parse(&["--auto"]), Ok(Command::Play { auto: true, .. })));
-        assert!(matches!(parse(&[]), Ok(Command::Play { auto: false, .. })));
-        assert!(matches!(parse(&["--help"]), Ok(Command::Help)));
+    fn defaults_open_the_browser() {
+        assert!(matches!(parse(&[]), Ok(Command::Play { open: true, port: 0, .. })));
     }
 
     #[test]
-    fn rejects_bad_input() {
+    fn options_are_parsed() {
+        assert!(matches!(
+            parse(&["--seed", "7", "--port", "8080", "--no-open"]),
+            Ok(Command::Play { seed: 7, port: 8080, open: false })
+        ));
+        assert!(matches!(parse(&["--smoke", "--seed", "3"]), Ok(Command::Smoke { seed: 3 })));
+    }
+
+    #[test]
+    fn bad_options_are_rejected() {
         assert!(parse(&["--seed"]).is_err());
-        assert!(parse(&["--seed", "x"]).is_err());
-        assert!(parse(&["--bogus"]).is_err());
+        assert!(parse(&["--port", "x"]).is_err());
+        assert!(parse(&["--nope"]).is_err());
+    }
+
+    #[test]
+    fn smoke_reports_sound() {
+        assert!(smoke(1).contains("\"sound_bytes\":"));
     }
 }

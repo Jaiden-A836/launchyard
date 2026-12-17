@@ -1,0 +1,33 @@
+def _escape(text):
+    return text.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+
+
+def _unescape(text):
+    out, chars = [], iter(text)
+    for char in chars:
+        if char != "\\":
+            out.append(char)
+            continue
+        nxt = next(chars, "\\")
+        out.append({"t": "\t", "n": "\n"}.get(nxt, nxt))
+    return "".join(out)
+
+
+def encode(items):
+    """One tab-separated row per entry: id, priority, tag, title."""
+    return "".join(f"{i.id}\t{i.priority}\t{_escape(i.tag)}\t{_escape(i.title)}\n" for i in items)
+
+
+def decode(text):
+    items = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        columns = line.split("\t")
+        try:
+            if len(columns) != 4:
+                raise ValueError
+            items.append(Item.new(int(columns[0]), _unescape(columns[3]), _unescape(columns[2]), int(columns[1])))
+        except (ValueError, StoreError):
+            raise StoreError(f"line {number} is not a valid row") from None
+    return items

@@ -1,0 +1,7 @@
+def choose_direction(game, ghost, index, options):
+    """Every other ghost chases the player; the rest aim four cells ahead of where the player is heading."""
+    if index % 2 == 0:
+        aim = (game.px, game.py)
+    else:
+        aim = (clamp(game.px + game.vx * 4, 0, WIDTH - 1), clamp(game.py + game.vy * 4, 0, HEIGHT - 1))
+    return min(options, key=lambda d: distance(neighbor(game, (ghost.x, ghost.y), d) or (ghost.x, ghost.y), aim))

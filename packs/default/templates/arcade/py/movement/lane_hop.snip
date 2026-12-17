@@ -1,0 +1,25 @@
+LANES = @@param.lanes@@
+
+
+def lane_width():
+    return max(WIDTH // LANES, 1)
+
+
+def lane_of(x):
+    return clamp(x // lane_width(), 0, LANES - 1)
+
+
+def lane_center(lane):
+    return lane * lane_width() + lane_width() // 2
+
+
+def snap_x(x):
+    """Everything spawns in the middle of a lane."""
+    return lane_center(lane_of(x))
+
+
+def move_player(game, command):
+    """Left and right hop to the next lane, up and down move one cell."""
+    dx, dy = DIRECTIONS.get(command, (0, 0))
+    game.px = lane_center(clamp(lane_of(game.px) + dx, 0, LANES - 1))
+    game.py = clamp(game.py + dy, 0, HEIGHT - 1)

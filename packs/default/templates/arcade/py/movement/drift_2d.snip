@@ -1,0 +1,28 @@
+MAX_SPEED = @@param.max_speed@@
+
+
+def snap_x(x):
+    """Spawn columns stay on the plain grid."""
+    return x
+
+
+def _accelerate(speed, push):
+    if push == 0:
+        return speed - (speed > 0) + (speed < 0)
+    return clamp(speed + push, -MAX_SPEED, MAX_SPEED)
+
+
+def apply_movement(game, command):
+    """Input accelerates the player, momentum carries them on and friction slows
+    them down on any axis without input. Hitting a wall stops that axis."""
+    ax, ay = DIRECTIONS.get(command, (0, 0))
+    vx = _accelerate(game.vx, ax)
+    vy = _accelerate(game.vy, ay)
+    nx, ny = game.px + vx, game.py + vy
+    if not 0 <= nx < WIDTH:
+        vx = 0
+    if not 0 <= ny < HEIGHT:
+        vy = 0
+    game.px = clamp(nx, 0, WIDTH - 1)
+    game.py = clamp(ny, 0, HEIGHT - 1)
+    game.vx, game.vy = vx, vy

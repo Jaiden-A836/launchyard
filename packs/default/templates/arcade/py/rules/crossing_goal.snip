@@ -1,0 +1,14 @@
+MAX_LIVES = 3
+TIMER_LABEL = ""
+PUSH_UP = True
+
+
+def evaluate_rules(game):
+    """Reach the top row to score and start the next, busier crossing. Coins give twenty points."""
+    take_coins(game, 20)
+    top_up_coins(game)
+    if game.py == 0:
+        game.score += 50 * game.wave
+        game.wave += 1
+        game.event = "level"
+        respawn(game)

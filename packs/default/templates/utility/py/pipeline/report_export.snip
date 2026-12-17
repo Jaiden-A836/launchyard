@@ -1,0 +1,22 @@
+MODE = "structured: prints a JSON report, changes files only with --apply"
+
+
+def execute(root, report, options):
+    if options.apply:
+        apply_actions(report)
+
+
+def render(report):
+    """The whole report as one JSON document."""
+    return json.dumps(
+        {
+            "scanned": report.scanned,
+            "applied": report.applied,
+            "counts": report.counts,
+            "actions": [
+                {"kind": a.kind, "text": a.text} if a.kind == "note"
+                else {"kind": a.kind, "from": str(a.source), "to": str(a.target)}
+                for a in report.actions
+            ],
+        }
+    ) + "\n"

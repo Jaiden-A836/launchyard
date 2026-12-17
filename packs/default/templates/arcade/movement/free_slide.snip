@@ -1,0 +1,25 @@
+/// Fastest sideways speed in cells per tick.
+const MAX_SLIDE: i32 = 2;
+
+/// Spawn columns stay on the plain grid.
+fn snap_x(x: i32) -> i32 {
+    x
+}
+
+/// Left and right build up speed and the player slides on; up and down move one cell.
+fn move_player(game: &mut Game, input: Input) {
+    let (dx, dy) = input.axis();
+    let mut speed = game.velocity.0;
+    speed = if dx == 0 {
+        speed - speed.signum()
+    } else {
+        (speed + dx).clamp(-MAX_SLIDE, MAX_SLIDE)
+    };
+    let next = game.player.x + speed;
+    if !(0..WIDTH).contains(&next) {
+        speed = 0;
+    }
+    game.player.x = next.clamp(0, WIDTH - 1);
+    game.player.y = (game.player.y + dy).clamp(0, HEIGHT - 1);
+    game.velocity = (speed, 0);
+}

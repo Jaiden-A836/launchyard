@@ -1,0 +1,28 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 2;
+/// Label of the countdown, empty because this game has none.
+pub const TIMER_LABEL: &str = "";
+/// Whether the computer player heads for the top of the field.
+const PUSH_UP: bool = false;
+
+/// Coins drift down the field. Each coin in a row is worth more than the last, and a
+/// hit resets the streak. Every eighty ticks the game moves up a level.
+fn evaluate_rules(game: &mut Game) {
+    let taken = game.collect_targets() as i32;
+    for _ in 0..taken {
+        game.aux[STREAK] += 1;
+        game.score += 10 * game.aux[STREAK] as u32;
+    }
+    for coin in &mut game.targets {
+        coin.y += 1;
+    }
+    game.targets.retain(|coin| coin.y < HEIGHT);
+    if game.targets.len() < COIN_BASE && game.every(3) {
+        let cell = random_cell(game, 0, 0);
+        game.targets.push(cell);
+    }
+    if game.every(80) {
+        game.wave += 1;
+        game.event = "level";
+    }
+}

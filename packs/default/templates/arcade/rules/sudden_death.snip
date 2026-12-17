@@ -1,0 +1,25 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 1;
+/// Label of the countdown, empty because this game has none.
+pub const TIMER_LABEL: &str = "";
+
+fn level_ready(_game: &mut Game) {}
+
+/// One life only. Fruit appears now and then and is worth a lot; clear the dots to go on.
+fn evaluate_rules(game: &mut Game) {
+    if game.collect_bonus() > 0 {
+        game.score += 100 * game.wave;
+    }
+    if game.bonus.is_empty() && game.every(90) {
+        if let Some(cell) = random_open_cell(game) {
+            game.bonus.push(cell);
+        }
+    }
+    if game.tick_on(90, 30) {
+        game.bonus.clear();
+    }
+    if game.targets.is_empty() {
+        game.score += 100 * game.wave;
+        next_level(game);
+    }
+}

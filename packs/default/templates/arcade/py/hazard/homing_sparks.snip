@@ -1,0 +1,19 @@
+SPARK_PERIOD = @@param.spark_period@@
+
+
+def spawn_hazard(game):
+    """Sparks appear in the top third of the field."""
+    x, y = random_cell(game, 0, HEIGHT // 3)
+    game.hazards.append(Hazard(x, y, 0, 0))
+
+
+def advance_hazards(game):
+    """Every few turns each spark takes one step along the longer axis towards the player."""
+    if game.turn % SPARK_PERIOD != 0:
+        return
+    for hazard in game.hazards:
+        dx, dy = game.px - hazard.x, game.py - hazard.y
+        if abs(dx) >= abs(dy):
+            hazard.x += sign(dx)
+        else:
+            hazard.y += sign(dy)

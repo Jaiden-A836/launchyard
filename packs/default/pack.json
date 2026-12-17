@@ -5,124 +5,2022 @@
   "genres": {
     "arcade": {
       "label": "Simple arcade and retro games",
-      "description": "@@title@@ is a small terminal arcade game with @@slot.movement.name@@ movement, @@slot.hazard.name@@ as hazards and @@slot.rules.name@@ rules. Written in Rust with no dependencies, deterministic by seed, covered by tests, and ready to play with cargo run.",
-      "nouns": ["runner", "breaker", "vanguard", "orbit", "arena", "rally", "drifter", "striker", "labyrinth", "sprint", "cascade", "gauntlet", "harvest", "pursuit", "circuit", "skirmish", "outpost", "voyager", "rampart", "tempest", "dash", "siege", "quest", "bastion"],
+      "description": "@@title@@ is a arcade game with @@slot.movement.name@@ movement, @@slot.hazard.name@@ as hazards and @@slot.rules.name@@ rules. It gets harder as you play, keeps your best score and has sound synthesized in code. @@edition.label@@; covered by tests, no extra dependencies.",
+      "nouns": [
+        "runner",
+        "breaker",
+        "vanguard",
+        "orbit",
+        "arena",
+        "rally",
+        "drifter",
+        "striker",
+        "labyrinth",
+        "sprint",
+        "cascade",
+        "gauntlet",
+        "harvest",
+        "pursuit",
+        "circuit",
+        "skirmish",
+        "outpost",
+        "voyager",
+        "rampart",
+        "tempest",
+        "dash",
+        "siege",
+        "quest",
+        "bastion"
+      ],
       "params": {
-        "width": {"min": 12, "max": 24},
-        "height": {"min": 8, "max": 14},
-        "turn_limit": {"min": 40, "max": 120},
-        "hazards": {"min": 2, "max": 6},
-        "targets": {"min": 3, "max": 8},
-        "goal": {"min": 30, "max": 90},
-        "penalty": {"min": 3, "max": 8},
-        "waves": {"min": 3, "max": 6},
-        "lanes": {"min": 3, "max": 5},
-        "max_speed": {"min": 2, "max": 3},
-        "spark_period": {"min": 2, "max": 3},
-        "escalation": {"min": 6, "max": 12}
+        "width": {
+          "min": 12,
+          "max": 24
+        },
+        "height": {
+          "min": 8,
+          "max": 14
+        },
+        "turn_limit": {
+          "min": 40,
+          "max": 120
+        },
+        "hazards": {
+          "min": 2,
+          "max": 6
+        },
+        "targets": {
+          "min": 3,
+          "max": 8
+        },
+        "goal": {
+          "min": 30,
+          "max": 90
+        },
+        "penalty": {
+          "min": 3,
+          "max": 8
+        },
+        "waves": {
+          "min": 3,
+          "max": 6
+        },
+        "lanes": {
+          "min": 3,
+          "max": 5
+        },
+        "max_speed": {
+          "min": 2,
+          "max": 3
+        },
+        "spark_period": {
+          "min": 2,
+          "max": 3
+        },
+        "escalation": {
+          "min": 6,
+          "max": 12
+        },
+        "tick_ms": {
+          "min": 320,
+          "max": 520
+        },
+        "hue_shift": {
+          "min": -24,
+          "max": 24
+        },
+        "tone_shift": {
+          "min": -4,
+          "max": 4
+        }
       },
       "slots": {
         "movement": [
-          {"id": "grid_step", "name": "Grid Stepper", "desc": "Discrete 4-way tile movement"},
-          {"id": "lane_switch", "name": "Lane Switcher", "desc": "High-speed dodging between fixed lanes"},
-          {"id": "drift_2d", "name": "2D Momentum Drift", "desc": "Inertia-based coordinate movement"}
+          {
+            "id": "grid_step",
+            "name": "Grid Stepper",
+            "desc": "Discrete 4-way tile movement"
+          },
+          {
+            "id": "lane_switch",
+            "name": "Lane Switcher",
+            "desc": "High-speed dodging between fixed lanes"
+          },
+          {
+            "id": "drift_2d",
+            "name": "2D Momentum Drift",
+            "desc": "Inertia-based coordinate movement"
+          }
         ],
         "rules": [
-          {"id": "score_attack", "name": "Score Attack", "desc": "Collect targets before the turns expire"},
-          {"id": "survival_timer", "name": "Survival Timer", "desc": "Outlast escalating hazard waves"},
-          {"id": "wave_clear", "name": "Wave Clear", "desc": "Eliminate all targets in every wave"}
+          {
+            "id": "score_attack",
+            "name": "Score Attack",
+            "desc": "Collect targets before the turns expire",
+            "intro": "Collect the diamonds before the turns run out.",
+            "controls": "Arrow keys or W A S D to move. The game moves when you do, and also ticks on its own."
+          },
+          {
+            "id": "survival_timer",
+            "name": "Survival Timer",
+            "desc": "Outlast escalating hazard waves",
+            "intro": "Stay alive and grab diamonds while hazards pile up.",
+            "controls": "Arrow keys or W A S D to move. The game moves when you do, and also ticks on its own."
+          },
+          {
+            "id": "wave_clear",
+            "name": "Wave Clear",
+            "desc": "Eliminate all targets in every wave",
+            "intro": "Clear every diamond in each wave.",
+            "controls": "Arrow keys or W A S D to move. The game moves when you do, and also ticks on its own."
+          }
         ],
         "hazard": [
-          {"id": "patrol_bots", "name": "Patrol Bots", "desc": "Predictable sweeping obstacles"},
-          {"id": "homing_sparks", "name": "Homing Sparks", "desc": "Hazards that step toward the player"},
-          {"id": "falling_debris", "name": "Falling Debris", "desc": "Top-down vertical rain of hazards"}
+          {
+            "id": "patrol_bots",
+            "name": "Patrol Bots",
+            "desc": "Predictable sweeping obstacles"
+          },
+          {
+            "id": "homing_sparks",
+            "name": "Homing Sparks",
+            "desc": "Hazards that step toward the player"
+          },
+          {
+            "id": "falling_debris",
+            "name": "Falling Debris",
+            "desc": "Top-down vertical rain of hazards"
+          }
         ],
         "theme": [
-          {"id": "amber_crt", "name": "Amber CRT", "desc": "Warm amber on near black", "accent": "#FFB000", "bg": "#1A1200"},
-          {"id": "cyber_mint", "name": "Cyber Mint", "desc": "Mint green on deep green", "accent": "#00FFAA", "bg": "#081C15"},
-          {"id": "crimson_grid", "name": "Crimson Grid", "desc": "Crimson on dark wine", "accent": "#FF3366", "bg": "#1A050B"}
+          {
+            "id": "amber_crt",
+            "name": "Amber CRT",
+            "desc": "Warm amber on near black, buzzing square-wave sound",
+            "accent": "#FFB000",
+            "bg": "#1A1200",
+            "danger": "#FF5A36",
+            "text": "#FFE8B0",
+            "wave": "Square",
+            "root": "110.0",
+            "scale": "0, 3, 5, 7, 10",
+            "tempo": "112"
+          },
+          {
+            "id": "cyber_mint",
+            "name": "Cyber Mint",
+            "desc": "Mint green on deep green, soft triangle-wave sound",
+            "accent": "#00FFAA",
+            "bg": "#081C15",
+            "danger": "#FF4D6D",
+            "text": "#D8FFF1",
+            "wave": "Triangle",
+            "root": "130.81",
+            "scale": "0, 2, 4, 7, 9",
+            "tempo": "124"
+          },
+          {
+            "id": "crimson_grid",
+            "name": "Crimson Grid",
+            "desc": "Crimson on dark wine, sharp saw-wave sound",
+            "accent": "#FF3366",
+            "bg": "#1A050B",
+            "danger": "#FFD166",
+            "text": "#FFD9E2",
+            "wave": "Saw",
+            "root": "98.0",
+            "scale": "0, 2, 3, 5, 7, 8, 10",
+            "tempo": "136"
+          },
+          {
+            "id": "ocean_pulse",
+            "name": "Ocean Pulse",
+            "desc": "Sky blue on deep navy, calm sine-wave sound",
+            "accent": "#38BDF8",
+            "bg": "#06182B",
+            "danger": "#FB7185",
+            "text": "#DFF3FF",
+            "wave": "Sine",
+            "root": "146.83",
+            "scale": "0, 2, 4, 7, 9",
+            "tempo": "96"
+          },
+          {
+            "id": "violet_neon",
+            "name": "Violet Neon",
+            "desc": "Violet on midnight purple, eerie square-wave sound",
+            "accent": "#C084FC",
+            "bg": "#170B2E",
+            "danger": "#FACC15",
+            "text": "#F1E4FF",
+            "wave": "Square",
+            "root": "123.47",
+            "scale": "0, 2, 3, 7, 8",
+            "tempo": "128"
+          },
+          {
+            "id": "solar_pop",
+            "name": "Solar Pop",
+            "desc": "Sunny yellow on dark olive, bright triangle-wave sound",
+            "accent": "#FACC15",
+            "bg": "#1C1905",
+            "danger": "#F97316",
+            "text": "#FFF7D1",
+            "wave": "Triangle",
+            "root": "164.81",
+            "scale": "0, 2, 4, 5, 7, 9, 11",
+            "tempo": "144"
+          }
+        ],
+        "style": [
+          {
+            "id": "neon",
+            "name": "Neon Glow",
+            "desc": "Glowing vector shapes on a dark board",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "10px",
+            "frame": "solid"
+          },
+          {
+            "id": "cartoon",
+            "name": "Cartoon",
+            "desc": "Round, friendly shapes with bold outlines",
+            "font": "\"Trebuchet MS\", \"Comic Sans MS\", \"Chalkboard SE\", sans-serif",
+            "radius": "24px",
+            "frame": "solid"
+          },
+          {
+            "id": "ascii",
+            "name": "ASCII Art",
+            "desc": "Everything drawn with text characters",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "0px",
+            "frame": "double"
+          },
+          {
+            "id": "pixel",
+            "name": "Pixel Art",
+            "desc": "Hard-edged blocks like an old console",
+            "font": "\"Courier New\", Courier, monospace",
+            "radius": "0px",
+            "frame": "solid"
+          },
+          {
+            "id": "blueprint",
+            "name": "Blueprint",
+            "desc": "Thin technical line drawing",
+            "font": "\"Avenir Next\", Futura, \"Segoe UI\", sans-serif",
+            "radius": "4px",
+            "frame": "dashed"
+          }
         ]
       },
-      "files": [
-        {"template": "shared/Cargo.toml.tpl", "output": "Cargo.toml"},
-        {"template": "arcade/lib.rs.tpl", "output": "src/lib.rs"},
-        {"template": "arcade/main.rs.tpl", "output": "src/main.rs"},
-        {"template": "shared/rng.rs.tpl", "output": "src/rng.rs"},
-        {"template": "arcade/cli_test.rs.tpl", "output": "tests/cli.rs"},
-        {"template": "arcade/README.md.tpl", "output": "README.md"}
-      ]
+      "editions": {
+        "rust-web": {
+          "label": "Rust, browser window",
+          "language": "rust",
+          "weight": 3,
+          "snippets": "arcade",
+          "files": [
+            {
+              "template": "shared/Cargo.toml.tpl",
+              "output": "Cargo.toml"
+            },
+            {
+              "template": "arcade/lib.rs.tpl",
+              "output": "src/lib.rs"
+            },
+            {
+              "template": "shared/arcade_base.rs.tpl",
+              "output": "src/base.rs"
+            },
+            {
+              "template": "arcade/main.rs.tpl",
+              "output": "src/main.rs"
+            },
+            {
+              "template": "shared/rng.rs.tpl",
+              "output": "src/rng.rs"
+            },
+            {
+              "template": "arcade/cli_test.rs.tpl",
+              "output": "tests/cli.rs"
+            },
+            {
+              "template": "arcade/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/gui.rs.tpl",
+              "output": "src/gui.rs"
+            },
+            {
+              "template": "arcade/app.rs.tpl",
+              "output": "src/app.rs"
+            },
+            {
+              "template": "arcade/audio.rs.tpl",
+              "output": "src/audio.rs"
+            },
+            {
+              "template": "arcade/index.html.tpl",
+              "output": "assets/index.html"
+            },
+            {
+              "template": "arcade/gui_test.rs.tpl",
+              "output": "tests/gui.rs"
+            },
+            {
+              "template": "shared/ci_rust.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        },
+        "python-desktop": {
+          "label": "Python, native desktop window (tkinter)",
+          "language": "python",
+          "weight": 2,
+          "snippets": "arcade/py",
+          "files": [
+            {
+              "template": "shared/py/pyproject.toml.tpl",
+              "output": "pyproject.toml"
+            },
+            {
+              "template": "shared/py/main.py.tpl",
+              "output": "main.py"
+            },
+            {
+              "template": "shared/py/init.py.tpl",
+              "output": "@@snake@@/__init__.py"
+            },
+            {
+              "template": "arcade/py/main_module.py.tpl",
+              "output": "@@snake@@/__main__.py"
+            },
+            {
+              "template": "shared/py/arcade_base.py.tpl",
+              "output": "@@snake@@/base.py"
+            },
+            {
+              "template": "arcade/py/game.py.tpl",
+              "output": "@@snake@@/game.py"
+            },
+            {
+              "template": "arcade/py/audio.py.tpl",
+              "output": "@@snake@@/audio.py"
+            },
+            {
+              "template": "arcade/py/ui.py.tpl",
+              "output": "@@snake@@/ui.py"
+            },
+            {
+              "template": "arcade/py/test_game.py.tpl",
+              "output": "tests/test_game.py"
+            },
+            {
+              "template": "arcade/py/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/py/gitignore.tpl",
+              "output": ".gitignore"
+            },
+            {
+              "template": "shared/py/ci_python.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        }
+      },
+      "family": "arcade"
     },
-    "productivity": {
-      "label": "Productivity and personal managers",
-      "description": "@@title@@ is a command line @@slot.domain.name@@ built in Rust. Entries are kept in a @@slot.storage.name@@ file and found with @@slot.query.name@@. No dependencies, covered by tests, and it runs anywhere cargo runs.",
-      "nouns": ["ledger", "desk", "vault", "board", "folio", "planner", "tracker", "notebook", "registry", "binder", "journal", "docket", "agenda", "almanac", "atlas", "cabinet", "catalog", "checklist", "compass", "diary", "digest", "index", "roster", "shelf"],
+    "workflow": {
+      "label": "Workflow helpers and personal managers",
+      "description": "@@title@@ is a workflow helper built in Rust that keeps a list of @@slot.domain.name@@ in a @@slot.storage.name@@ file and finds them with @@slot.query.name@@. It opens in a browser window, also works from the terminal, has no dependencies and is covered by tests.",
+      "nouns": [
+        "ledger",
+        "desk",
+        "vault",
+        "board",
+        "folio",
+        "planner",
+        "tracker",
+        "notebook",
+        "registry",
+        "binder",
+        "journal",
+        "docket",
+        "agenda",
+        "almanac",
+        "atlas",
+        "cabinet",
+        "catalog",
+        "checklist",
+        "compass",
+        "diary",
+        "digest",
+        "index",
+        "roster",
+        "shelf"
+      ],
       "params": {
-        "title_max": {"min": 60, "max": 120},
-        "tag_max": {"min": 12, "max": 24},
-        "list_limit": {"min": 20, "max": 100}
+        "title_max": {
+          "min": 60,
+          "max": 120
+        },
+        "tag_max": {
+          "min": 12,
+          "max": 24
+        },
+        "list_limit": {
+          "min": 20,
+          "max": 100
+        },
+        "hue_shift": {
+          "min": -24,
+          "max": 24
+        },
+        "tone_shift": {
+          "min": -4,
+          "max": 4
+        }
       },
       "slots": {
         "domain": [
-          {"id": "task_tracker", "name": "Task Tracker", "desc": "Prioritized actionable items"},
-          {"id": "note_vault", "name": "Note Vault", "desc": "Tagged quick-capture notes"},
-          {"id": "inventory_log", "name": "Inventory Log", "desc": "Local item quantity and location catalog"}
+          {
+            "id": "task_tracker",
+            "name": "Task Tracker",
+            "desc": "Prioritized actionable items"
+          },
+          {
+            "id": "note_vault",
+            "name": "Note Vault",
+            "desc": "Tagged quick-capture notes"
+          },
+          {
+            "id": "inventory_log",
+            "name": "Inventory Log",
+            "desc": "Local item quantity and location catalog"
+          }
         ],
         "storage": [
-          {"id": "json_store", "name": "JSON Lines Store", "desc": "Human-readable local file with one JSON object per line", "file": "items.jsonl"},
-          {"id": "tsv_store", "name": "Tab-Separated Store", "desc": "Compact spreadsheet-friendly local file", "file": "items.tsv"},
-          {"id": "markdown_store", "name": "Markdown Ledger", "desc": "Plain-text Markdown table file", "file": "items.md"}
+          {
+            "id": "json_store",
+            "name": "JSON Lines Store",
+            "desc": "Human-readable local file with one JSON object per line",
+            "file": "items.jsonl"
+          },
+          {
+            "id": "tsv_store",
+            "name": "Tab-Separated Store",
+            "desc": "Compact spreadsheet-friendly local file",
+            "file": "items.tsv"
+          },
+          {
+            "id": "markdown_store",
+            "name": "Markdown Ledger",
+            "desc": "Plain-text Markdown table file",
+            "file": "items.md"
+          }
         ],
         "query": [
-          {"id": "tag_filter", "name": "Tag Filter", "desc": "Filter records by tag"},
-          {"id": "fuzzy_search", "name": "Substring Search", "desc": "Case-insensitive keyword lookup"},
-          {"id": "priority_sort", "name": "Priority Sorter", "desc": "Rank entries by urgency or count"}
+          {
+            "id": "tag_filter",
+            "name": "Tag Filter",
+            "desc": "Filter records by tag"
+          },
+          {
+            "id": "fuzzy_search",
+            "name": "Substring Search",
+            "desc": "Case-insensitive keyword lookup"
+          },
+          {
+            "id": "priority_sort",
+            "name": "Priority Sorter",
+            "desc": "Rank entries by urgency or count"
+          }
         ],
         "theme": [
-          {"id": "slate_clean", "name": "Slate Clean", "desc": "Sky blue on slate", "accent": "#38BDF8", "bg": "#0F172A"},
-          {"id": "paper_warm", "name": "Paper Warm", "desc": "Amber on warm paper", "accent": "#D97706", "bg": "#FFFBEB"}
+          {
+            "id": "slate_clean",
+            "name": "Slate Clean",
+            "desc": "Sky blue on slate",
+            "accent": "#38BDF8",
+            "bg": "#0F172A",
+            "danger": "#FB7185",
+            "text": "#E2E8F0"
+          },
+          {
+            "id": "paper_warm",
+            "name": "Paper Warm",
+            "desc": "Amber on warm paper",
+            "accent": "#B45309",
+            "bg": "#FFFBEB",
+            "danger": "#B91C1C",
+            "text": "#3B2F1E"
+          },
+          {
+            "id": "forest_calm",
+            "name": "Forest Calm",
+            "desc": "Mint on deep forest green",
+            "accent": "#34D399",
+            "bg": "#052E22",
+            "danger": "#FB7185",
+            "text": "#D1FAE5"
+          },
+          {
+            "id": "plum_focus",
+            "name": "Plum Focus",
+            "desc": "Orchid on dark plum",
+            "accent": "#E879F9",
+            "bg": "#1E1030",
+            "danger": "#FDBA74",
+            "text": "#F5E1FA"
+          }
+        ],
+        "style": [
+          {
+            "id": "soft",
+            "name": "Soft Cards",
+            "desc": "Rounded cards with generous spacing",
+            "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+            "radius": "14px",
+            "pad": "16px",
+            "weight": "600"
+          },
+          {
+            "id": "sharp",
+            "name": "Sharp Panels",
+            "desc": "Square panels and strong type",
+            "font": "\"Helvetica Neue\", Arial, sans-serif",
+            "radius": "2px",
+            "pad": "12px",
+            "weight": "700"
+          },
+          {
+            "id": "compact",
+            "name": "Compact",
+            "desc": "Dense layout for people who like to see more",
+            "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+            "radius": "6px",
+            "pad": "8px",
+            "weight": "600"
+          },
+          {
+            "id": "mono",
+            "name": "Monospace",
+            "desc": "Everything in a typewriter face",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "4px",
+            "pad": "14px",
+            "weight": "500"
+          },
+          {
+            "id": "serif",
+            "name": "Editorial",
+            "desc": "Book-like serif type and calm spacing",
+            "font": "Georgia, \"Times New Roman\", serif",
+            "radius": "8px",
+            "pad": "18px",
+            "weight": "600"
+          }
         ]
       },
-      "files": [
-        {"template": "shared/Cargo.toml.tpl", "output": "Cargo.toml"},
-        {"template": "productivity/lib.rs.tpl", "output": "src/lib.rs"},
-        {"template": "productivity/main.rs.tpl", "output": "src/main.rs"},
-        {"template": "productivity/cli_test.rs.tpl", "output": "tests/cli.rs"},
-        {"template": "productivity/README.md.tpl", "output": "README.md"},
-        {"template": "productivity/gitignore.tpl", "output": ".gitignore"}
-      ]
+      "editions": {
+        "rust-web": {
+          "label": "Rust, browser window",
+          "language": "rust",
+          "weight": 3,
+          "files": [
+            {
+              "template": "shared/Cargo.toml.tpl",
+              "output": "Cargo.toml"
+            },
+            {
+              "template": "workflow/lib.rs.tpl",
+              "output": "src/lib.rs"
+            },
+            {
+              "template": "workflow/main.rs.tpl",
+              "output": "src/main.rs"
+            },
+            {
+              "template": "workflow/cli_test.rs.tpl",
+              "output": "tests/cli.rs"
+            },
+            {
+              "template": "workflow/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "workflow/gitignore.tpl",
+              "output": ".gitignore"
+            },
+            {
+              "template": "shared/gui.rs.tpl",
+              "output": "src/gui.rs"
+            },
+            {
+              "template": "workflow/app.rs.tpl",
+              "output": "src/app.rs"
+            },
+            {
+              "template": "workflow/index.html.tpl",
+              "output": "assets/index.html"
+            },
+            {
+              "template": "workflow/gui_test.rs.tpl",
+              "output": "tests/gui.rs"
+            },
+            {
+              "template": "shared/ci_rust.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        },
+        "python-desktop": {
+          "label": "Python, native desktop window (tkinter)",
+          "language": "python",
+          "weight": 2,
+          "snippets": "workflow/py",
+          "files": [
+            {
+              "template": "shared/py/pyproject.toml.tpl",
+              "output": "pyproject.toml"
+            },
+            {
+              "template": "shared/py/main.py.tpl",
+              "output": "main.py"
+            },
+            {
+              "template": "shared/py/init.py.tpl",
+              "output": "@@snake@@/__init__.py"
+            },
+            {
+              "template": "workflow/py/main_module.py.tpl",
+              "output": "@@snake@@/__main__.py"
+            },
+            {
+              "template": "workflow/py/store.py.tpl",
+              "output": "@@snake@@/store.py"
+            },
+            {
+              "template": "workflow/py/ui.py.tpl",
+              "output": "@@snake@@/ui.py"
+            },
+            {
+              "template": "workflow/py/test_store.py.tpl",
+              "output": "tests/test_store.py"
+            },
+            {
+              "template": "workflow/py/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/py/gitignore.tpl",
+              "output": ".gitignore"
+            },
+            {
+              "template": "shared/py/ci_python.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        }
+      }
     },
     "utility": {
-      "label": "Workflow and developer utilities",
-      "description": "@@title@@ is a command line utility built in Rust for one job: @@slot.core.name@@. Results go through @@slot.pipeline.name@@ and nothing on disk changes until you pass --apply. No dependencies, covered by tests, and it runs anywhere cargo runs.",
-      "nouns": ["forge", "pipe", "sweep", "watch", "relay", "sorter", "broom", "lens", "harbor", "gauge", "scout", "mill", "loom", "beacon", "valve", "filter", "ranger", "lathe", "anvil", "sentry", "tally", "plane", "chisel", "ferry"],
+      "label": "Small general-purpose tools and utilities",
+      "description": "@@title@@ is a small tool built in Rust for one job: @@slot.core.name@@. Results go through @@slot.pipeline.name@@, and nothing on disk changes until you tick the box or pass --apply. It opens in a browser window, also works from the terminal, has no dependencies and is covered by tests.",
+      "nouns": [
+        "forge",
+        "pipe",
+        "sweep",
+        "watch",
+        "relay",
+        "sorter",
+        "broom",
+        "lens",
+        "harbor",
+        "gauge",
+        "scout",
+        "mill",
+        "loom",
+        "beacon",
+        "valve",
+        "filter",
+        "ranger",
+        "lathe",
+        "anvil",
+        "sentry",
+        "tally",
+        "plane",
+        "chisel",
+        "ferry"
+      ],
       "params": {
-        "notes_limit": {"min": 5, "max": 20},
-        "name_max": {"min": 24, "max": 64},
-        "poll_ticks": {"min": 2, "max": 4}
+        "notes_limit": {
+          "min": 5,
+          "max": 20
+        },
+        "name_max": {
+          "min": 24,
+          "max": 64
+        },
+        "poll_ticks": {
+          "min": 2,
+          "max": 4
+        },
+        "hue_shift": {
+          "min": -24,
+          "max": 24
+        },
+        "tone_shift": {
+          "min": -4,
+          "max": 4
+        }
       },
       "slots": {
         "core": [
-          {"id": "dir_organizer", "name": "Directory Organizer", "desc": "Classify files by extension"},
-          {"id": "batch_renamer", "name": "Batch Renamer", "desc": "Normalize file names with an optional prefix"},
-          {"id": "log_scanner", "name": "Log Scanner", "desc": "Parse files for ERROR and WARN lines"}
+          {
+            "id": "dir_organizer",
+            "name": "Directory Organizer",
+            "desc": "Classify files by extension"
+          },
+          {
+            "id": "batch_renamer",
+            "name": "Batch Renamer",
+            "desc": "Normalize file names with an optional prefix"
+          },
+          {
+            "id": "log_scanner",
+            "name": "Log Scanner",
+            "desc": "Parse files for ERROR and WARN lines"
+          }
         ],
         "pipeline": [
-          {"id": "dry_run_first", "name": "Dry-Run Guard", "desc": "Preview actions before applying"},
-          {"id": "report_export", "name": "JSON Report Exporter", "desc": "Emit structured execution summaries"},
-          {"id": "watch_poll", "name": "Snapshot Poller", "desc": "Compare directory state between ticks"}
+          {
+            "id": "dry_run_first",
+            "name": "Dry-Run Guard",
+            "desc": "Preview actions before applying"
+          },
+          {
+            "id": "report_export",
+            "name": "JSON Report Exporter",
+            "desc": "Emit structured execution summaries"
+          },
+          {
+            "id": "watch_poll",
+            "name": "Snapshot Poller",
+            "desc": "Compare directory state between ticks"
+          }
         ],
         "theme": [
-          {"id": "terminal_mono", "name": "Terminal Mono", "desc": "Lime on charcoal", "accent": "#A3E635", "bg": "#111827"},
-          {"id": "cobalt_ops", "name": "Cobalt Ops", "desc": "Cobalt on navy", "accent": "#60A5FA", "bg": "#0B1120"}
+          {
+            "id": "terminal_mono",
+            "name": "Terminal Mono",
+            "desc": "Lime on charcoal",
+            "accent": "#A3E635",
+            "bg": "#111827",
+            "danger": "#F87171",
+            "text": "#E5E7EB"
+          },
+          {
+            "id": "cobalt_ops",
+            "name": "Cobalt Ops",
+            "desc": "Blue on deep navy",
+            "accent": "#60A5FA",
+            "bg": "#0B1120",
+            "danger": "#FB923C",
+            "text": "#E0ECFF"
+          },
+          {
+            "id": "amber_ops",
+            "name": "Amber Ops",
+            "desc": "Amber on warm black",
+            "accent": "#FBBF24",
+            "bg": "#1C1917",
+            "danger": "#F87171",
+            "text": "#F5F0E6"
+          },
+          {
+            "id": "ice_console",
+            "name": "Ice Console",
+            "desc": "Cyan on midnight teal",
+            "accent": "#67E8F9",
+            "bg": "#0C1A24",
+            "danger": "#FDA4AF",
+            "text": "#DDF8FC"
+          }
+        ],
+        "style": [
+          {
+            "id": "soft",
+            "name": "Soft Cards",
+            "desc": "Rounded cards with generous spacing",
+            "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+            "radius": "14px",
+            "pad": "16px",
+            "weight": "600"
+          },
+          {
+            "id": "sharp",
+            "name": "Sharp Panels",
+            "desc": "Square panels and strong type",
+            "font": "\"Helvetica Neue\", Arial, sans-serif",
+            "radius": "2px",
+            "pad": "12px",
+            "weight": "700"
+          },
+          {
+            "id": "compact",
+            "name": "Compact",
+            "desc": "Dense layout for people who like to see more",
+            "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+            "radius": "6px",
+            "pad": "8px",
+            "weight": "600"
+          },
+          {
+            "id": "mono",
+            "name": "Monospace",
+            "desc": "Everything in a typewriter face",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "4px",
+            "pad": "14px",
+            "weight": "500"
+          },
+          {
+            "id": "serif",
+            "name": "Editorial",
+            "desc": "Book-like serif type and calm spacing",
+            "font": "Georgia, \"Times New Roman\", serif",
+            "radius": "8px",
+            "pad": "18px",
+            "weight": "600"
+          }
         ]
       },
-      "files": [
-        {"template": "shared/Cargo.toml.tpl", "output": "Cargo.toml"},
-        {"template": "utility/lib.rs.tpl", "output": "src/lib.rs"},
-        {"template": "utility/main.rs.tpl", "output": "src/main.rs"},
-        {"template": "utility/cli_test.rs.tpl", "output": "tests/cli.rs"},
-        {"template": "utility/README.md.tpl", "output": "README.md"}
-      ]
+      "editions": {
+        "rust-web": {
+          "label": "Rust, browser window",
+          "language": "rust",
+          "weight": 3,
+          "files": [
+            {
+              "template": "shared/Cargo.toml.tpl",
+              "output": "Cargo.toml"
+            },
+            {
+              "template": "utility/lib.rs.tpl",
+              "output": "src/lib.rs"
+            },
+            {
+              "template": "utility/main.rs.tpl",
+              "output": "src/main.rs"
+            },
+            {
+              "template": "utility/cli_test.rs.tpl",
+              "output": "tests/cli.rs"
+            },
+            {
+              "template": "utility/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/gui.rs.tpl",
+              "output": "src/gui.rs"
+            },
+            {
+              "template": "utility/app.rs.tpl",
+              "output": "src/app.rs"
+            },
+            {
+              "template": "utility/index.html.tpl",
+              "output": "assets/index.html"
+            },
+            {
+              "template": "utility/gui_test.rs.tpl",
+              "output": "tests/gui.rs"
+            },
+            {
+              "template": "shared/ci_rust.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        },
+        "python-desktop": {
+          "label": "Python, native desktop window (tkinter)",
+          "language": "python",
+          "weight": 2,
+          "snippets": "utility/py",
+          "files": [
+            {
+              "template": "shared/py/pyproject.toml.tpl",
+              "output": "pyproject.toml"
+            },
+            {
+              "template": "shared/py/main.py.tpl",
+              "output": "main.py"
+            },
+            {
+              "template": "shared/py/init.py.tpl",
+              "output": "@@snake@@/__init__.py"
+            },
+            {
+              "template": "utility/py/main_module.py.tpl",
+              "output": "@@snake@@/__main__.py"
+            },
+            {
+              "template": "utility/py/core.py.tpl",
+              "output": "@@snake@@/core.py"
+            },
+            {
+              "template": "utility/py/ui.py.tpl",
+              "output": "@@snake@@/ui.py"
+            },
+            {
+              "template": "utility/py/test_core.py.tpl",
+              "output": "tests/test_core.py"
+            },
+            {
+              "template": "utility/py/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/py/gitignore.tpl",
+              "output": ".gitignore"
+            },
+            {
+              "template": "shared/py/ci_python.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        }
+      }
+    },
+    "platformer": {
+      "label": "Platformers: run, jump and stomp",
+      "description": "@@title@@ is a platformer with @@slot.movement.name@@ movement, @@slot.hazard.name@@ as hazards and @@slot.rules.name@@ rules. It gets harder as you play, keeps your best score and has sound synthesized in code. @@edition.label@@; covered by tests, no extra dependencies.",
+      "nouns": [
+        "hopper",
+        "climber",
+        "vaulter",
+        "springer",
+        "leaper",
+        "trekker",
+        "ascender",
+        "bounder",
+        "scrambler",
+        "plateau",
+        "skyline",
+        "summit",
+        "ledge",
+        "canyon",
+        "vault"
+      ],
+      "family": "arcade",
+      "params": {
+        "hue_shift": {
+          "min": -24,
+          "max": 24
+        },
+        "tone_shift": {
+          "min": -4,
+          "max": 4
+        },
+        "width": {
+          "min": 28,
+          "max": 38
+        },
+        "height": {
+          "min": 12,
+          "max": 15
+        },
+        "turn_limit": {
+          "min": 500,
+          "max": 1000
+        },
+        "tick_ms": {
+          "min": 75,
+          "max": 110
+        },
+        "hazards": {
+          "min": 1,
+          "max": 3
+        },
+        "targets": {
+          "min": 4,
+          "max": 8
+        }
+      },
+      "slots": {
+        "movement": [
+          {
+            "id": "classic_jump",
+            "name": "Classic Jump",
+            "desc": "A fixed arc, like the old console platformers"
+          },
+          {
+            "id": "floaty_jump",
+            "name": "Floaty Jump",
+            "desc": "Slow, long jumps with lots of air time"
+          },
+          {
+            "id": "double_jump",
+            "name": "Double Jump",
+            "desc": "Jump again in mid-air to reach high platforms"
+          }
+        ],
+        "hazard": [
+          {
+            "id": "walkers",
+            "name": "Patrolling Walkers",
+            "desc": "Enemies that pace along platforms and can be stomped"
+          },
+          {
+            "id": "swooping_bats",
+            "name": "Swooping Bats",
+            "desc": "Flying enemies that bob through the air"
+          },
+          {
+            "id": "falling_blocks",
+            "name": "Falling Blocks",
+            "desc": "Blocks that drop from the ceiling"
+          }
+        ],
+        "rules": [
+          {
+            "id": "flag_dash",
+            "name": "Flag Dash",
+            "desc": "Reach the flag at the end of every level",
+            "intro": "Run right, jump the pits and stomp enemies. Reach the flag to finish the level.",
+            "controls": "Left and Right to run, Up or W to jump. Hold a direction while jumping to leap forward."
+          },
+          {
+            "id": "coin_rush",
+            "name": "Coin Rush",
+            "desc": "Take every coin to reveal the exit",
+            "intro": "Take every coin to make the exit flag appear, then run for it.",
+            "controls": "Left and Right to run, Up or W to jump. Hold a direction while jumping to leap forward."
+          },
+          {
+            "id": "time_attack",
+            "name": "Time Attack",
+            "desc": "Race the clock to the flag",
+            "intro": "Reach the flag before the timer runs out. Spare time is extra points.",
+            "controls": "Left and Right to run, Up or W to jump. Hold a direction while jumping to leap forward."
+          }
+        ],
+        "theme": [
+          {
+            "id": "amber_crt",
+            "name": "Amber CRT",
+            "desc": "Warm amber on near black, buzzing square-wave sound",
+            "accent": "#FFB000",
+            "bg": "#1A1200",
+            "danger": "#FF5A36",
+            "text": "#FFE8B0",
+            "wave": "Square",
+            "root": "110.0",
+            "scale": "0, 3, 5, 7, 10",
+            "tempo": "112"
+          },
+          {
+            "id": "cyber_mint",
+            "name": "Cyber Mint",
+            "desc": "Mint green on deep green, soft triangle-wave sound",
+            "accent": "#00FFAA",
+            "bg": "#081C15",
+            "danger": "#FF4D6D",
+            "text": "#D8FFF1",
+            "wave": "Triangle",
+            "root": "130.81",
+            "scale": "0, 2, 4, 7, 9",
+            "tempo": "124"
+          },
+          {
+            "id": "crimson_grid",
+            "name": "Crimson Grid",
+            "desc": "Crimson on dark wine, sharp saw-wave sound",
+            "accent": "#FF3366",
+            "bg": "#1A050B",
+            "danger": "#FFD166",
+            "text": "#FFD9E2",
+            "wave": "Saw",
+            "root": "98.0",
+            "scale": "0, 2, 3, 5, 7, 8, 10",
+            "tempo": "136"
+          },
+          {
+            "id": "ocean_pulse",
+            "name": "Ocean Pulse",
+            "desc": "Sky blue on deep navy, calm sine-wave sound",
+            "accent": "#38BDF8",
+            "bg": "#06182B",
+            "danger": "#FB7185",
+            "text": "#DFF3FF",
+            "wave": "Sine",
+            "root": "146.83",
+            "scale": "0, 2, 4, 7, 9",
+            "tempo": "96"
+          },
+          {
+            "id": "violet_neon",
+            "name": "Violet Neon",
+            "desc": "Violet on midnight purple, eerie square-wave sound",
+            "accent": "#C084FC",
+            "bg": "#170B2E",
+            "danger": "#FACC15",
+            "text": "#F1E4FF",
+            "wave": "Square",
+            "root": "123.47",
+            "scale": "0, 2, 3, 7, 8",
+            "tempo": "128"
+          },
+          {
+            "id": "solar_pop",
+            "name": "Solar Pop",
+            "desc": "Sunny yellow on dark olive, bright triangle-wave sound",
+            "accent": "#FACC15",
+            "bg": "#1C1905",
+            "danger": "#F97316",
+            "text": "#FFF7D1",
+            "wave": "Triangle",
+            "root": "164.81",
+            "scale": "0, 2, 4, 5, 7, 9, 11",
+            "tempo": "144"
+          }
+        ],
+        "style": [
+          {
+            "id": "neon",
+            "name": "Neon Glow",
+            "desc": "Glowing vector shapes on a dark board",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "10px",
+            "frame": "solid"
+          },
+          {
+            "id": "cartoon",
+            "name": "Cartoon",
+            "desc": "Round, friendly shapes with bold outlines",
+            "font": "\"Trebuchet MS\", \"Comic Sans MS\", \"Chalkboard SE\", sans-serif",
+            "radius": "24px",
+            "frame": "solid"
+          },
+          {
+            "id": "ascii",
+            "name": "ASCII Art",
+            "desc": "Everything drawn with text characters",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "0px",
+            "frame": "double"
+          },
+          {
+            "id": "pixel",
+            "name": "Pixel Art",
+            "desc": "Hard-edged blocks like an old console",
+            "font": "\"Courier New\", Courier, monospace",
+            "radius": "0px",
+            "frame": "solid"
+          },
+          {
+            "id": "blueprint",
+            "name": "Blueprint",
+            "desc": "Thin technical line drawing",
+            "font": "\"Avenir Next\", Futura, \"Segoe UI\", sans-serif",
+            "radius": "4px",
+            "frame": "dashed"
+          }
+        ]
+      },
+      "editions": {
+        "rust-web": {
+          "label": "Rust, browser window",
+          "language": "rust",
+          "weight": 3,
+          "snippets": "arcade",
+          "files": [
+            {
+              "template": "shared/Cargo.toml.tpl",
+              "output": "Cargo.toml"
+            },
+            {
+              "template": "arcade/lib_platformer.rs.tpl",
+              "output": "src/lib.rs"
+            },
+            {
+              "template": "shared/arcade_base.rs.tpl",
+              "output": "src/base.rs"
+            },
+            {
+              "template": "arcade/main.rs.tpl",
+              "output": "src/main.rs"
+            },
+            {
+              "template": "shared/rng.rs.tpl",
+              "output": "src/rng.rs"
+            },
+            {
+              "template": "arcade/cli_test.rs.tpl",
+              "output": "tests/cli.rs"
+            },
+            {
+              "template": "arcade/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/gui.rs.tpl",
+              "output": "src/gui.rs"
+            },
+            {
+              "template": "arcade/app.rs.tpl",
+              "output": "src/app.rs"
+            },
+            {
+              "template": "arcade/audio.rs.tpl",
+              "output": "src/audio.rs"
+            },
+            {
+              "template": "arcade/index.html.tpl",
+              "output": "assets/index.html"
+            },
+            {
+              "template": "arcade/gui_test.rs.tpl",
+              "output": "tests/gui.rs"
+            },
+            {
+              "template": "shared/ci_rust.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        },
+        "python-desktop": {
+          "label": "Python, native desktop window (tkinter)",
+          "language": "python",
+          "weight": 2,
+          "snippets": "arcade/py",
+          "files": [
+            {
+              "template": "shared/py/pyproject.toml.tpl",
+              "output": "pyproject.toml"
+            },
+            {
+              "template": "shared/py/main.py.tpl",
+              "output": "main.py"
+            },
+            {
+              "template": "shared/py/init.py.tpl",
+              "output": "@@snake@@/__init__.py"
+            },
+            {
+              "template": "arcade/py/main_module.py.tpl",
+              "output": "@@snake@@/__main__.py"
+            },
+            {
+              "template": "shared/py/arcade_base.py.tpl",
+              "output": "@@snake@@/base.py"
+            },
+            {
+              "template": "arcade/py/game_platformer.py.tpl",
+              "output": "@@snake@@/game.py"
+            },
+            {
+              "template": "arcade/py/audio.py.tpl",
+              "output": "@@snake@@/audio.py"
+            },
+            {
+              "template": "arcade/py/ui.py.tpl",
+              "output": "@@snake@@/ui.py"
+            },
+            {
+              "template": "arcade/py/test_game.py.tpl",
+              "output": "tests/test_game.py"
+            },
+            {
+              "template": "arcade/py/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/py/gitignore.tpl",
+              "output": ".gitignore"
+            },
+            {
+              "template": "shared/py/ci_python.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        }
+      }
+    },
+    "maze": {
+      "label": "Maze chases: eat the dots, dodge the ghosts",
+      "description": "@@title@@ is a maze chase with @@slot.movement.name@@ movement, @@slot.hazard.name@@ as hazards and @@slot.rules.name@@ rules. It gets harder as you play, keeps your best score and has sound synthesized in code. @@edition.label@@; covered by tests, no extra dependencies.",
+      "nouns": [
+        "labyrinth",
+        "muncher",
+        "catacomb",
+        "warren",
+        "corridor",
+        "gobbler",
+        "chomper",
+        "passage",
+        "tunnels",
+        "dungeon",
+        "mazeway",
+        "gauntlet"
+      ],
+      "family": "arcade",
+      "params": {
+        "hue_shift": {
+          "min": -24,
+          "max": 24
+        },
+        "tone_shift": {
+          "min": -4,
+          "max": 4
+        },
+        "width": {
+          "min": 17,
+          "max": 25
+        },
+        "height": {
+          "min": 11,
+          "max": 17
+        },
+        "turn_limit": {
+          "min": 600,
+          "max": 1200
+        },
+        "tick_ms": {
+          "min": 110,
+          "max": 160
+        },
+        "hazards": {
+          "min": 2,
+          "max": 3
+        },
+        "targets": {
+          "min": 3,
+          "max": 8
+        }
+      },
+      "slots": {
+        "movement": [
+          {
+            "id": "cruise",
+            "name": "Cruise Control",
+            "desc": "Keeps heading the same way and turns when the path opens"
+          },
+          {
+            "id": "tunnel_cruise",
+            "name": "Tunnel Cruiser",
+            "desc": "Cruise control with a tunnel linking both sides"
+          },
+          {
+            "id": "step_by_step",
+            "name": "Step by Step",
+            "desc": "One cell for each key press"
+          }
+        ],
+        "hazard": [
+          {
+            "id": "chasers",
+            "name": "Chasers",
+            "desc": "Ghosts that head straight for you"
+          },
+          {
+            "id": "wanderers",
+            "name": "Wanderers",
+            "desc": "Ghosts that roam and sometimes chase"
+          },
+          {
+            "id": "ambushers",
+            "name": "Ambushers",
+            "desc": "Ghosts that try to cut you off"
+          }
+        ],
+        "rules": [
+          {
+            "id": "dot_clear",
+            "name": "Dot Clear",
+            "desc": "Eat every dot to reach the next maze",
+            "intro": "Eat every dot and keep away from the ghosts. You have three lives.",
+            "controls": "Arrow keys or W A S D to steer. Your hero keeps moving until it hits a wall."
+          },
+          {
+            "id": "power_pellets",
+            "name": "Power Pellets",
+            "desc": "Big pellets let you eat the ghosts",
+            "intro": "Eat the big corner pellets to frighten the ghosts, then eat them for points.",
+            "controls": "Arrow keys or W A S D to steer. Your hero keeps moving until it hits a wall."
+          },
+          {
+            "id": "sudden_death",
+            "name": "Sudden Death",
+            "desc": "One life, bonus fruit and no second chances",
+            "intro": "You get one life. Eat the dots and grab the fruit while it lasts.",
+            "controls": "Arrow keys or W A S D to steer. Your hero keeps moving until it hits a wall."
+          }
+        ],
+        "theme": [
+          {
+            "id": "amber_crt",
+            "name": "Amber CRT",
+            "desc": "Warm amber on near black, buzzing square-wave sound",
+            "accent": "#FFB000",
+            "bg": "#1A1200",
+            "danger": "#FF5A36",
+            "text": "#FFE8B0",
+            "wave": "Square",
+            "root": "110.0",
+            "scale": "0, 3, 5, 7, 10",
+            "tempo": "112"
+          },
+          {
+            "id": "cyber_mint",
+            "name": "Cyber Mint",
+            "desc": "Mint green on deep green, soft triangle-wave sound",
+            "accent": "#00FFAA",
+            "bg": "#081C15",
+            "danger": "#FF4D6D",
+            "text": "#D8FFF1",
+            "wave": "Triangle",
+            "root": "130.81",
+            "scale": "0, 2, 4, 7, 9",
+            "tempo": "124"
+          },
+          {
+            "id": "crimson_grid",
+            "name": "Crimson Grid",
+            "desc": "Crimson on dark wine, sharp saw-wave sound",
+            "accent": "#FF3366",
+            "bg": "#1A050B",
+            "danger": "#FFD166",
+            "text": "#FFD9E2",
+            "wave": "Saw",
+            "root": "98.0",
+            "scale": "0, 2, 3, 5, 7, 8, 10",
+            "tempo": "136"
+          },
+          {
+            "id": "ocean_pulse",
+            "name": "Ocean Pulse",
+            "desc": "Sky blue on deep navy, calm sine-wave sound",
+            "accent": "#38BDF8",
+            "bg": "#06182B",
+            "danger": "#FB7185",
+            "text": "#DFF3FF",
+            "wave": "Sine",
+            "root": "146.83",
+            "scale": "0, 2, 4, 7, 9",
+            "tempo": "96"
+          },
+          {
+            "id": "violet_neon",
+            "name": "Violet Neon",
+            "desc": "Violet on midnight purple, eerie square-wave sound",
+            "accent": "#C084FC",
+            "bg": "#170B2E",
+            "danger": "#FACC15",
+            "text": "#F1E4FF",
+            "wave": "Square",
+            "root": "123.47",
+            "scale": "0, 2, 3, 7, 8",
+            "tempo": "128"
+          },
+          {
+            "id": "solar_pop",
+            "name": "Solar Pop",
+            "desc": "Sunny yellow on dark olive, bright triangle-wave sound",
+            "accent": "#FACC15",
+            "bg": "#1C1905",
+            "danger": "#F97316",
+            "text": "#FFF7D1",
+            "wave": "Triangle",
+            "root": "164.81",
+            "scale": "0, 2, 4, 5, 7, 9, 11",
+            "tempo": "144"
+          }
+        ],
+        "style": [
+          {
+            "id": "neon",
+            "name": "Neon Glow",
+            "desc": "Glowing vector shapes on a dark board",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "10px",
+            "frame": "solid"
+          },
+          {
+            "id": "cartoon",
+            "name": "Cartoon",
+            "desc": "Round, friendly shapes with bold outlines",
+            "font": "\"Trebuchet MS\", \"Comic Sans MS\", \"Chalkboard SE\", sans-serif",
+            "radius": "24px",
+            "frame": "solid"
+          },
+          {
+            "id": "ascii",
+            "name": "ASCII Art",
+            "desc": "Everything drawn with text characters",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "0px",
+            "frame": "double"
+          },
+          {
+            "id": "pixel",
+            "name": "Pixel Art",
+            "desc": "Hard-edged blocks like an old console",
+            "font": "\"Courier New\", Courier, monospace",
+            "radius": "0px",
+            "frame": "solid"
+          },
+          {
+            "id": "blueprint",
+            "name": "Blueprint",
+            "desc": "Thin technical line drawing",
+            "font": "\"Avenir Next\", Futura, \"Segoe UI\", sans-serif",
+            "radius": "4px",
+            "frame": "dashed"
+          }
+        ]
+      },
+      "editions": {
+        "rust-web": {
+          "label": "Rust, browser window",
+          "language": "rust",
+          "weight": 3,
+          "snippets": "arcade",
+          "files": [
+            {
+              "template": "shared/Cargo.toml.tpl",
+              "output": "Cargo.toml"
+            },
+            {
+              "template": "arcade/lib_maze.rs.tpl",
+              "output": "src/lib.rs"
+            },
+            {
+              "template": "shared/arcade_base.rs.tpl",
+              "output": "src/base.rs"
+            },
+            {
+              "template": "arcade/main.rs.tpl",
+              "output": "src/main.rs"
+            },
+            {
+              "template": "shared/rng.rs.tpl",
+              "output": "src/rng.rs"
+            },
+            {
+              "template": "arcade/cli_test.rs.tpl",
+              "output": "tests/cli.rs"
+            },
+            {
+              "template": "arcade/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/gui.rs.tpl",
+              "output": "src/gui.rs"
+            },
+            {
+              "template": "arcade/app.rs.tpl",
+              "output": "src/app.rs"
+            },
+            {
+              "template": "arcade/audio.rs.tpl",
+              "output": "src/audio.rs"
+            },
+            {
+              "template": "arcade/index.html.tpl",
+              "output": "assets/index.html"
+            },
+            {
+              "template": "arcade/gui_test.rs.tpl",
+              "output": "tests/gui.rs"
+            },
+            {
+              "template": "shared/ci_rust.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        },
+        "python-desktop": {
+          "label": "Python, native desktop window (tkinter)",
+          "language": "python",
+          "weight": 2,
+          "snippets": "arcade/py",
+          "files": [
+            {
+              "template": "shared/py/pyproject.toml.tpl",
+              "output": "pyproject.toml"
+            },
+            {
+              "template": "shared/py/main.py.tpl",
+              "output": "main.py"
+            },
+            {
+              "template": "shared/py/init.py.tpl",
+              "output": "@@snake@@/__init__.py"
+            },
+            {
+              "template": "arcade/py/main_module.py.tpl",
+              "output": "@@snake@@/__main__.py"
+            },
+            {
+              "template": "shared/py/arcade_base.py.tpl",
+              "output": "@@snake@@/base.py"
+            },
+            {
+              "template": "arcade/py/game_maze.py.tpl",
+              "output": "@@snake@@/game.py"
+            },
+            {
+              "template": "arcade/py/audio.py.tpl",
+              "output": "@@snake@@/audio.py"
+            },
+            {
+              "template": "arcade/py/ui.py.tpl",
+              "output": "@@snake@@/ui.py"
+            },
+            {
+              "template": "arcade/py/test_game.py.tpl",
+              "output": "tests/test_game.py"
+            },
+            {
+              "template": "arcade/py/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/py/gitignore.tpl",
+              "output": ".gitignore"
+            },
+            {
+              "template": "shared/py/ci_python.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        }
+      }
+    },
+    "runner": {
+      "label": "Runners and dodgers: last as long as you can",
+      "description": "@@title@@ is a dodging game with @@slot.movement.name@@ movement, @@slot.hazard.name@@ as hazards and @@slot.rules.name@@ rules. It gets harder as you play, keeps your best score and has sound synthesized in code. @@edition.label@@; covered by tests, no extra dependencies.",
+      "nouns": [
+        "dash",
+        "sprint",
+        "scramble",
+        "crossing",
+        "highway",
+        "stampede",
+        "gauntlet",
+        "slipstream",
+        "rapids",
+        "overdrive",
+        "pileup",
+        "rushhour"
+      ],
+      "family": "arcade",
+      "params": {
+        "hue_shift": {
+          "min": -24,
+          "max": 24
+        },
+        "tone_shift": {
+          "min": -4,
+          "max": 4
+        },
+        "width": {
+          "min": 11,
+          "max": 17
+        },
+        "height": {
+          "min": 14,
+          "max": 18
+        },
+        "turn_limit": {
+          "min": 400,
+          "max": 800
+        },
+        "tick_ms": {
+          "min": 90,
+          "max": 140
+        },
+        "hazards": {
+          "min": 2,
+          "max": 4
+        },
+        "targets": {
+          "min": 3,
+          "max": 5
+        },
+        "lanes": {
+          "min": 3,
+          "max": 5
+        }
+      },
+      "slots": {
+        "movement": [
+          {
+            "id": "lane_hop",
+            "name": "Lane Hopper",
+            "desc": "Hop between fixed lanes"
+          },
+          {
+            "id": "free_slide",
+            "name": "Free Slide",
+            "desc": "Slide sideways with momentum"
+          },
+          {
+            "id": "frog_hop",
+            "name": "Frog Hop",
+            "desc": "One hop in any direction"
+          }
+        ],
+        "hazard": [
+          {
+            "id": "falling_rocks",
+            "name": "Falling Rocks",
+            "desc": "Rocks that rain down faster over time"
+          },
+          {
+            "id": "traffic_lanes",
+            "name": "Traffic Lanes",
+            "desc": "Cars that drive across the field in lanes"
+          },
+          {
+            "id": "wall_gaps",
+            "name": "Wall Gaps",
+            "desc": "Rows of blocks with gaps to slip through"
+          }
+        ],
+        "rules": [
+          {
+            "id": "distance_ramp",
+            "name": "Distance Ramp",
+            "desc": "Survive as long as you can while it speeds up",
+            "intro": "Dodge everything and last as long as you can. It keeps getting faster.",
+            "controls": "Arrow keys or W A S D to move. Hold a key to keep moving."
+          },
+          {
+            "id": "crossing_goal",
+            "name": "Crossing Goal",
+            "desc": "Cross to the top again and again",
+            "intro": "Cross the field to the top, again and again. Every crossing is busier.",
+            "controls": "Arrow keys or W A S D to move. Hold a key to keep moving."
+          },
+          {
+            "id": "coin_streak",
+            "name": "Coin Streak",
+            "desc": "Chain coins for a growing multiplier",
+            "intro": "Collect coins without a break to build a multiplier. Avoid everything else.",
+            "controls": "Arrow keys or W A S D to move. Hold a key to keep moving."
+          }
+        ],
+        "theme": [
+          {
+            "id": "amber_crt",
+            "name": "Amber CRT",
+            "desc": "Warm amber on near black, buzzing square-wave sound",
+            "accent": "#FFB000",
+            "bg": "#1A1200",
+            "danger": "#FF5A36",
+            "text": "#FFE8B0",
+            "wave": "Square",
+            "root": "110.0",
+            "scale": "0, 3, 5, 7, 10",
+            "tempo": "112"
+          },
+          {
+            "id": "cyber_mint",
+            "name": "Cyber Mint",
+            "desc": "Mint green on deep green, soft triangle-wave sound",
+            "accent": "#00FFAA",
+            "bg": "#081C15",
+            "danger": "#FF4D6D",
+            "text": "#D8FFF1",
+            "wave": "Triangle",
+            "root": "130.81",
+            "scale": "0, 2, 4, 7, 9",
+            "tempo": "124"
+          },
+          {
+            "id": "crimson_grid",
+            "name": "Crimson Grid",
+            "desc": "Crimson on dark wine, sharp saw-wave sound",
+            "accent": "#FF3366",
+            "bg": "#1A050B",
+            "danger": "#FFD166",
+            "text": "#FFD9E2",
+            "wave": "Saw",
+            "root": "98.0",
+            "scale": "0, 2, 3, 5, 7, 8, 10",
+            "tempo": "136"
+          },
+          {
+            "id": "ocean_pulse",
+            "name": "Ocean Pulse",
+            "desc": "Sky blue on deep navy, calm sine-wave sound",
+            "accent": "#38BDF8",
+            "bg": "#06182B",
+            "danger": "#FB7185",
+            "text": "#DFF3FF",
+            "wave": "Sine",
+            "root": "146.83",
+            "scale": "0, 2, 4, 7, 9",
+            "tempo": "96"
+          },
+          {
+            "id": "violet_neon",
+            "name": "Violet Neon",
+            "desc": "Violet on midnight purple, eerie square-wave sound",
+            "accent": "#C084FC",
+            "bg": "#170B2E",
+            "danger": "#FACC15",
+            "text": "#F1E4FF",
+            "wave": "Square",
+            "root": "123.47",
+            "scale": "0, 2, 3, 7, 8",
+            "tempo": "128"
+          },
+          {
+            "id": "solar_pop",
+            "name": "Solar Pop",
+            "desc": "Sunny yellow on dark olive, bright triangle-wave sound",
+            "accent": "#FACC15",
+            "bg": "#1C1905",
+            "danger": "#F97316",
+            "text": "#FFF7D1",
+            "wave": "Triangle",
+            "root": "164.81",
+            "scale": "0, 2, 4, 5, 7, 9, 11",
+            "tempo": "144"
+          }
+        ],
+        "style": [
+          {
+            "id": "neon",
+            "name": "Neon Glow",
+            "desc": "Glowing vector shapes on a dark board",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "10px",
+            "frame": "solid"
+          },
+          {
+            "id": "cartoon",
+            "name": "Cartoon",
+            "desc": "Round, friendly shapes with bold outlines",
+            "font": "\"Trebuchet MS\", \"Comic Sans MS\", \"Chalkboard SE\", sans-serif",
+            "radius": "24px",
+            "frame": "solid"
+          },
+          {
+            "id": "ascii",
+            "name": "ASCII Art",
+            "desc": "Everything drawn with text characters",
+            "font": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+            "radius": "0px",
+            "frame": "double"
+          },
+          {
+            "id": "pixel",
+            "name": "Pixel Art",
+            "desc": "Hard-edged blocks like an old console",
+            "font": "\"Courier New\", Courier, monospace",
+            "radius": "0px",
+            "frame": "solid"
+          },
+          {
+            "id": "blueprint",
+            "name": "Blueprint",
+            "desc": "Thin technical line drawing",
+            "font": "\"Avenir Next\", Futura, \"Segoe UI\", sans-serif",
+            "radius": "4px",
+            "frame": "dashed"
+          }
+        ]
+      },
+      "editions": {
+        "rust-web": {
+          "label": "Rust, browser window",
+          "language": "rust",
+          "weight": 3,
+          "snippets": "arcade",
+          "files": [
+            {
+              "template": "shared/Cargo.toml.tpl",
+              "output": "Cargo.toml"
+            },
+            {
+              "template": "arcade/lib_runner.rs.tpl",
+              "output": "src/lib.rs"
+            },
+            {
+              "template": "shared/arcade_base.rs.tpl",
+              "output": "src/base.rs"
+            },
+            {
+              "template": "arcade/main.rs.tpl",
+              "output": "src/main.rs"
+            },
+            {
+              "template": "shared/rng.rs.tpl",
+              "output": "src/rng.rs"
+            },
+            {
+              "template": "arcade/cli_test.rs.tpl",
+              "output": "tests/cli.rs"
+            },
+            {
+              "template": "arcade/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/gui.rs.tpl",
+              "output": "src/gui.rs"
+            },
+            {
+              "template": "arcade/app.rs.tpl",
+              "output": "src/app.rs"
+            },
+            {
+              "template": "arcade/audio.rs.tpl",
+              "output": "src/audio.rs"
+            },
+            {
+              "template": "arcade/index.html.tpl",
+              "output": "assets/index.html"
+            },
+            {
+              "template": "arcade/gui_test.rs.tpl",
+              "output": "tests/gui.rs"
+            },
+            {
+              "template": "shared/ci_rust.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        },
+        "python-desktop": {
+          "label": "Python, native desktop window (tkinter)",
+          "language": "python",
+          "weight": 2,
+          "snippets": "arcade/py",
+          "files": [
+            {
+              "template": "shared/py/pyproject.toml.tpl",
+              "output": "pyproject.toml"
+            },
+            {
+              "template": "shared/py/main.py.tpl",
+              "output": "main.py"
+            },
+            {
+              "template": "shared/py/init.py.tpl",
+              "output": "@@snake@@/__init__.py"
+            },
+            {
+              "template": "arcade/py/main_module.py.tpl",
+              "output": "@@snake@@/__main__.py"
+            },
+            {
+              "template": "shared/py/arcade_base.py.tpl",
+              "output": "@@snake@@/base.py"
+            },
+            {
+              "template": "arcade/py/game_runner.py.tpl",
+              "output": "@@snake@@/game.py"
+            },
+            {
+              "template": "arcade/py/audio.py.tpl",
+              "output": "@@snake@@/audio.py"
+            },
+            {
+              "template": "arcade/py/ui.py.tpl",
+              "output": "@@snake@@/ui.py"
+            },
+            {
+              "template": "arcade/py/test_game.py.tpl",
+              "output": "tests/test_game.py"
+            },
+            {
+              "template": "arcade/py/README.md.tpl",
+              "output": "README.md"
+            },
+            {
+              "template": "shared/py/gitignore.tpl",
+              "output": ".gitignore"
+            },
+            {
+              "template": "shared/py/ci_python.yml.tpl",
+              "output": ".github/workflows/ci.yml"
+            }
+          ]
+        }
+      }
     }
   }
 }

@@ -1,0 +1,32 @@
+def lane_rows():
+    """Rows that carry traffic: every other row between the start and the far side."""
+    return list(range(1, HEIGHT - 1, 2))
+
+
+def seed_hazards(game):
+    """Every lane starts with a few cars spread out along it."""
+    for lane, row in enumerate(lane_rows()):
+        direction = 1 if lane % 2 == 0 else -1
+        cars = max(min(HAZARD_BASE, WIDTH // 3), 1)
+        gap = WIDTH // cars
+        offset = roll(game.rng, 0, gap - 1)
+        for car in range(cars):
+            game.hazards.append(Hazard((offset + car * gap) % WIDTH, row, direction, 0))
+
+
+def add_hazard(game):
+    """Every level adds a car to a random lane."""
+    rows = lane_rows()
+    row = rows[roll(game.rng, 0, len(rows) - 1)]
+    direction = -1 if row & 2 == 0 else 1
+    game.hazards.append(Hazard(roll(game.rng, 0, WIDTH - 1), row, direction, 0))
+
+
+def advance_hazards(game):
+    """Cars drive along their lane and come back on the other side. Some lanes are slower
+    until level four."""
+    all_fast = game.wave >= 4
+    for car in game.hazards:
+        slow = not all_fast and (car.y // 2) % 3 == 1 and not game.every(2)
+        if not slow:
+            car.x = (car.x + car.dx) % WIDTH

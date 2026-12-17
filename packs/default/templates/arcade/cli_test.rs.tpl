@@ -15,6 +15,7 @@ fn smoke_run_succeeds_and_reports_json() {
     assert!(output.status.success());
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(text.contains("\"project\":\"@@slug@@\""), "unexpected output: {text}");
+    assert!(text.contains("\"sound_bytes\":"), "the sounds were not synthesized: {text}");
 }
 
 #[test]
@@ -31,6 +32,6 @@ fn unknown_options_exit_with_usage_error() {
 
 #[test]
 fn help_and_version_work() {
-    assert!(String::from_utf8_lossy(&run(&["--help"]).stdout).contains("CONTROLS"));
+    assert!(String::from_utf8_lossy(&run(&["--help"]).stdout).contains("arrow keys"));
     assert!(String::from_utf8_lossy(&run(&["--version"]).stdout).starts_with("@@slug@@ "));
 }

@@ -4,11 +4,7 @@ fn spawn_hazard(game: &mut Game) {
     let row = 1 + (game.hazards.len() as i32 * 2) % rows;
     let x = snap_x(roll(&mut game.rng, 0, WIDTH - 1));
     let dx = if game.rng.chance(0.5) { 1 } else { -1 };
-    game.hazards.push(Hazard {
-        pos: Pos { x, y: row },
-        dx,
-        dy: 0,
-    });
+    game.hazards.push(Hazard::new(Pos { x, y: row }, dx, 0));
 }
 
 /// Bots sweep sideways and turn around at the walls.

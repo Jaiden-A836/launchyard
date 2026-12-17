@@ -1,0 +1,14 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 3;
+/// Label of the countdown, empty because this game has none.
+pub const TIMER_LABEL: &str = "";
+
+fn level_ready(_game: &mut Game) {}
+
+/// Eat every dot to clear the maze and move to the next, harder one.
+fn evaluate_rules(game: &mut Game) {
+    if game.targets.is_empty() {
+        game.score += 100 * game.wave;
+        next_level(game);
+    }
+}

@@ -1,9 +1,11 @@
-//! Command line front end of @@title@@.
+//! Starts the window of @@title@@, or runs on a folder for people who prefer the terminal.
 
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use @@snake@@::app::App;
+use @@snake@@::gui::{open_browser, Server};
 use @@snake@@::{render, run, smoke, Options, MODE, TASK};
 
 const ACCENT: &str = "\x1b[38;2;@@slot.theme.accent_rgb@@m";
@@ -11,6 +13,7 @@ const RESET: &str = "\x1b[0m";
 
 enum Command {
     Run { path: PathBuf, options: Options },
+    Window { port: u16, open: bool },
     Smoke,
     Help,
     Version,
@@ -21,35 +24,58 @@ fn help() -> String {
         "@@title@@ - {TASK}
 
 USAGE:
-    @@slug@@ [OPTIONS] [PATH]
+    @@slug@@                      Open the window in your browser
+    @@slug@@ [OPTIONS] PATH       Work on one folder in the terminal
 
 OPTIONS:
+    --port <N>       Port for the window (default: any free port)
+    --no-open        Do not open the browser; only print the address
     --apply          Carry out the changes (without it, nothing is modified)
     --prefix <TEXT>  Text put in front of renamed files
     --smoke          Run a self check in a temporary folder
     --help           Show this help
     --version        Show the version
 
-PATH is the folder to look at and defaults to the current folder.
+PATH is the folder to look at. Without it the window opens; press Ctrl+C here to quit.
 Mode: {MODE}."
     )
 }
 
 fn parse_args<I: Iterator<Item = String>>(mut args: I) -> Result<Command, String> {
-    let mut path = PathBuf::from(".");
+    let mut path = None;
     let mut options = Options::default();
+    let (mut port, mut open) = (0u16, true);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--help" | "-h" => return Ok(Command::Help),
             "--version" | "-V" => return Ok(Command::Version),
             "--smoke" => return Ok(Command::Smoke),
             "--apply" => options.apply = true,
+            "--no-open" => open = false,
+            "--port" => {
+                let value = args.next().ok_or("--port needs a number")?;
+                port = value.parse().map_err(|_| format!("'{value}' is not a valid port"))?;
+            }
             "--prefix" => options.prefix = args.next().ok_or("--prefix needs a value")?,
             flag if flag.starts_with('-') => return Err(format!("unknown option '{flag}'")),
-            folder => path = PathBuf::from(folder),
+            folder => path = Some(PathBuf::from(folder)),
         }
     }
-    Ok(Command::Run { path, options })
+    Ok(match path {
+        Some(path) => Command::Run { path, options },
+        None => Command::Window { port, open },
+    })
+}
+
+fn serve(port: u16, open: bool) -> std::io::Result<()> {
+    let server = Server::bind(port)?;
+    let url = server.url();
+    println!("@@title@@ is running. Open this address if the browser does not start:\n{url}");
+    if open && !open_browser(&url) {
+        println!("The browser could not be started automatically.");
+    }
+    let mut app = App::new();
+    server.serve(None, move |request| app.handle(request))
 }
 
 fn main() -> ExitCode {
@@ -77,6 +103,13 @@ fn main() -> ExitCode {
                 }
             }
         }
+        Ok(Command::Window { port, open }) => match serve(port, open) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(err) => {
+                eprintln!("error: cannot start the window: {err}");
+                ExitCode::FAILURE
+            }
+        },
         Ok(Command::Run { path, options }) => match run(&path, &options) {
             Ok(report) => {
                 eprintln!("{ACCENT}@@title@@{RESET}: {TASK}");
@@ -116,12 +149,18 @@ mod tests {
     }
 
     #[test]
-    fn defaults_to_the_current_folder_without_applying() {
-        match parse(&[]) {
-            Ok(Command::Run { path, options }) => {
-                assert_eq!(path, PathBuf::from("."));
-                assert!(!options.apply);
-            }
+    fn no_folder_opens_the_window() {
+        assert!(matches!(parse(&[]), Ok(Command::Window { open: true, port: 0 })));
+        assert!(matches!(
+            parse(&["--port", "9000", "--no-open"]),
+            Ok(Command::Window { open: false, port: 9000 })
+        ));
+    }
+
+    #[test]
+    fn folders_are_never_changed_without_apply() {
+        match parse(&["photos"]) {
+            Ok(Command::Run { options, .. }) => assert!(!options.apply),
             _ => panic!("expected a run command"),
         }
     }
@@ -130,5 +169,6 @@ mod tests {
     fn rejects_bad_input() {
         assert!(parse(&["--prefix"]).is_err());
         assert!(parse(&["--bogus"]).is_err());
+        assert!(parse(&["--port", "x"]).is_err());
     }
 }

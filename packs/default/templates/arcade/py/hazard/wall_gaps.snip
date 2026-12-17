@@ -1,0 +1,21 @@
+def seed_hazards(game):
+    """The field starts clear; rows with gaps arrive from the top."""
+
+
+def add_hazard(game):
+    """The rows get denser by themselves, so a new level adds nothing else."""
+
+
+def advance_hazards(game):
+    """Rows of blocks with a gap in them slide down. New rows appear faster as levels go
+    by and the gaps never get narrower than two cells."""
+    if game.wave >= 3 or game.every(2):
+        for block in game.hazards:
+            block.y += block.dy
+        game.hazards = [block for block in game.hazards if block.y < HEIGHT]
+    if game.every(max(9 - game.wave, 4)):
+        gap = 3 if WIDTH >= 14 else 2
+        start = roll(game.rng, 0, WIDTH - gap)
+        for x in range(WIDTH):
+            if not start <= x < start + gap:
+                game.hazards.append(Hazard(x, 0, 0, 1))

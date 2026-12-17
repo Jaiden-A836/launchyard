@@ -1,0 +1,18 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 3;
+/// Label of the countdown, empty because this game has none.
+pub const TIMER_LABEL: &str = "";
+/// Whether the computer player heads for the top of the field.
+const PUSH_UP: bool = true;
+
+/// Reach the top row to score and start the next, busier crossing. Coins give twenty points.
+fn evaluate_rules(game: &mut Game) {
+    take_coins(game, 20);
+    top_up_coins(game);
+    if game.player.y == 0 {
+        game.score += 50 * game.wave;
+        game.wave += 1;
+        game.event = "level";
+        respawn(game);
+    }
+}

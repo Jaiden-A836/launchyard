@@ -1,0 +1,17 @@
+/// Whether the left and right edges are linked by a tunnel.
+const WRAP: bool = false;
+
+/// The player moves one cell per key press and stands still otherwise.
+fn move_player(game: &mut Game, input: Input) {
+    let (mut dx, dy) = input.axis();
+    if dx != 0 && dy != 0 {
+        dx = 0;
+    }
+    if (dx, dy) == (0, 0) {
+        return;
+    }
+    if let Some(next) = neighbor(game, game.player, (dx, dy)) {
+        game.player = next;
+        game.velocity = (dx, dy);
+    }
+}

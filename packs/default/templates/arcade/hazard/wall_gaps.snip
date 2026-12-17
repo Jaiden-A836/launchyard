@@ -1,0 +1,26 @@
+/// The field starts clear; rows with gaps arrive from the top.
+fn seed_hazards(_game: &mut Game) {}
+
+/// The rows get denser by themselves, so a new level adds nothing else.
+fn add_hazard(_game: &mut Game) {}
+
+/// Rows of blocks with a gap in them slide down. New rows appear faster as levels go
+/// by and the gaps never get narrower than two cells.
+fn advance_hazards(game: &mut Game) {
+    if game.wave >= 3 || game.every(2) {
+        for block in &mut game.hazards {
+            block.pos.y += block.dy;
+        }
+        game.hazards.retain(|block| block.pos.y < HEIGHT);
+    }
+    let period = (9 - game.wave as i32).max(4) as u32;
+    if game.every(period) {
+        let gap = if WIDTH >= 14 { 3 } else { 2 };
+        let start = roll(&mut game.rng, 0, WIDTH - gap);
+        for x in 0..WIDTH {
+            if x < start || x >= start + gap {
+                game.hazards.push(Hazard::new(Pos { x, y: 0 }, 0, 1));
+            }
+        }
+    }
+}

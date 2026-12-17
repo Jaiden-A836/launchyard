@@ -1,0 +1,25 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 3;
+/// Label of the countdown.
+pub const TIMER_LABEL: &str = "Time";
+
+/// Every level has a countdown that gets shorter.
+fn level_ready(game: &mut Game) {
+    game.timer = (WIDTH * 4 - game.wave as i32 * 6).max(WIDTH * 2);
+}
+
+/// Reach the flag before the time runs out; the time left is added to the score.
+/// When the time is up a life is lost and the countdown starts again.
+fn evaluate_rules(game: &mut Game) {
+    take_coins(game, 10);
+    game.timer -= 1;
+    if game.goal == Some(game.player) {
+        game.score += 100 + game.timer.max(0) as u32;
+        next_level(game);
+    } else if game.timer <= 0 {
+        lose_life(game);
+        if game.status == Status::Running {
+            level_ready(game);
+        }
+    }
+}

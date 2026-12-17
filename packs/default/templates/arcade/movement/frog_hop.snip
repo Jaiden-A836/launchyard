@@ -1,0 +1,11 @@
+/// Spawn columns stay on the plain grid.
+fn snap_x(x: i32) -> i32 {
+    x
+}
+
+/// One hop in any of the four directions per tick.
+fn move_player(game: &mut Game, input: Input) {
+    let (dx, dy) = input.axis();
+    game.player.x = (game.player.x + dx).clamp(0, WIDTH - 1);
+    game.player.y = (game.player.y + dy).clamp(0, HEIGHT - 1);
+}

@@ -1,0 +1,35 @@
+/// Walkers stand on floors and platforms and turn around at edges and walls.
+fn spawn_enemies(game: &mut Game, count: usize) {
+    let cells = standing_cells(game);
+    if cells.is_empty() {
+        return;
+    }
+    for _ in 0..count {
+        let pick = cells[roll(&mut game.rng, 0, cells.len() as i32 - 1) as usize];
+        let dx = if game.rng.chance(0.5) { 1 } else { -1 };
+        let mut walker = Hazard::new(pick, dx, 0);
+        walker.state = 1;
+        game.hazards.push(walker);
+    }
+}
+
+/// Walkers move every other tick at first and every tick from level four on.
+fn advance_hazards(game: &mut Game) {
+    if !game.every(2) && game.wave < 4 {
+        return;
+    }
+    let mut hazards = std::mem::take(&mut game.hazards);
+    for walker in &mut hazards {
+        let next = Pos {
+            x: walker.pos.x + walker.dx,
+            y: walker.pos.y,
+        };
+        let supported = game.walls.contains(&Pos { x: next.x, y: next.y + 1 });
+        if game.is_wall(next) || !supported {
+            walker.dx = -walker.dx;
+        } else {
+            walker.pos = next;
+        }
+    }
+    game.hazards = hazards;
+}

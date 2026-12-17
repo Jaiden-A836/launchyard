@@ -16,3 +16,13 @@ path = "src/main.rs"
 
 [lints.rust]
 unsafe_code = "forbid"
+
+[profile.dev]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

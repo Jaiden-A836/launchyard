@@ -1,0 +1,14 @@
+MAX_LIVES = 3
+TIMER_LABEL = ""
+
+
+def level_ready(game):
+    pass
+
+
+def evaluate_rules(game):
+    """Coins are worth ten points. Reaching the flag ends the level and pays a bonus."""
+    take_coins(game, 10)
+    if game.goal == (game.px, game.py):
+        game.score += 100 + 20 * game.wave
+        next_level(game)

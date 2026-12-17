@@ -1,0 +1,24 @@
+MAX_LIVES = 1
+TIMER_LABEL = ""
+
+
+ESCALATION = @@param.escalation@@
+
+
+def spawn_targets(game):
+    for _ in range(TARGET_COUNT):
+        game.targets.append(random_cell(game, 0, HEIGHT - 1))
+
+
+def evaluate_rules(game):
+    """Every turn survived scores a point and bonus targets add five. A new hazard
+    joins the field every few turns. Any hit loses; surviving to the turn limit wins."""
+    game.score += 1 + game.collect_targets() * 5
+    if not game.targets:
+        spawn_targets(game)
+    if game.turn % ESCALATION == 0:
+        spawn_hazard(game)
+    if game.hazard_hit():
+        game.status = LOST
+    elif game.turn >= TURN_LIMIT:
+        game.status = WON

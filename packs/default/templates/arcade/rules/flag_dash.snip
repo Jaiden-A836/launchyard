@@ -1,0 +1,15 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 3;
+/// Label of the countdown, empty because this game has none.
+pub const TIMER_LABEL: &str = "";
+
+fn level_ready(_game: &mut Game) {}
+
+/// Coins are worth ten points. Reaching the flag ends the level and pays a bonus.
+fn evaluate_rules(game: &mut Game) {
+    take_coins(game, 10);
+    if game.goal == Some(game.player) {
+        game.score += 100 + 20 * game.wave;
+        next_level(game);
+    }
+}

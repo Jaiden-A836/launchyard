@@ -1,0 +1,11 @@
+/// Ghosts mostly pick a random way at junctions and sometimes turn towards the player.
+fn choose_direction(game: &mut Game, ghost: Hazard, _index: usize, options: &[(i32, i32)]) -> (i32, i32) {
+    if game.rng.chance(0.25) {
+        return options
+            .iter()
+            .copied()
+            .min_by_key(|dir| distance(neighbor(game, ghost.pos, *dir).unwrap_or(ghost.pos), game.player))
+            .unwrap_or((0, 0));
+    }
+    options[roll(&mut game.rng, 0, options.len() as i32 - 1) as usize]
+}

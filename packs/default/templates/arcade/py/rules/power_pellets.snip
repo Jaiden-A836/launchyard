@@ -1,0 +1,21 @@
+MAX_LIVES = 3
+TIMER_LABEL = "Power"
+
+
+def level_ready(game):
+    """Four big pellets sit in the corners of the maze."""
+    for corner in ((1, 1), (WIDTH - 2, 1), (1, HEIGHT - 2), (WIDTH - 2, HEIGHT - 2)):
+        if corner in game.targets:
+            game.targets.remove(corner)
+            game.bonus.append(corner)
+
+
+def evaluate_rules(game):
+    """A big pellet frightens the ghosts for a while, and frightened ghosts can be eaten.
+    The maze is cleared when every dot and pellet is gone."""
+    if game.collect_bonus() > 0:
+        game.timer = max(40 - 3 * game.wave, 16)
+        game.score += 50
+    if not game.targets and not game.bonus:
+        game.score += 100 * game.wave
+        next_level(game)

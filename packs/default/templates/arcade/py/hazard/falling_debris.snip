@@ -1,0 +1,13 @@
+def spawn_hazard(game):
+    """Debris starts somewhere in the upper half and falls one row per turn."""
+    x, y = random_cell(game, 0, HEIGHT // 2)
+    game.hazards.append(Hazard(x, y, 0, 1))
+
+
+def advance_hazards(game):
+    """Debris that leaves the bottom reappears at the top in a new column."""
+    for hazard in game.hazards:
+        hazard.y += hazard.dy
+        if hazard.y >= HEIGHT:
+            hazard.y = 0
+            hazard.x = snap_x(roll(game.rng, 0, WIDTH - 1))

@@ -1,0 +1,42 @@
+TABLE_HEADER = "| id | priority | tag | title |\n| --- | --- | --- | --- |\n"
+
+
+def _escape(text):
+    return text.replace("\\", "\\\\").replace("|", "\\|")
+
+
+def _split_cells(line):
+    cells, chars = [""], iter(line.strip())
+    for char in chars:
+        if char == "\\":
+            cells[-1] += next(chars, "")
+        elif char == "|":
+            cells.append("")
+        else:
+            cells[-1] += char
+    return [cell.strip() for cell in cells]
+
+
+def encode(items):
+    """A Markdown table with one row per entry."""
+    return TABLE_HEADER + "".join(f"| {i.id} | {i.priority} | {_escape(i.tag)} | {_escape(i.title)} |\n" for i in items)
+
+
+def decode(text):
+    if not text.strip():
+        return []
+    lines = text.splitlines()
+    if not lines[0].startswith("| id"):
+        raise StoreError("the table header is missing")
+    items = []
+    for number, line in enumerate(lines[2:], 3):
+        if not line.strip():
+            continue
+        cells = _split_cells(line)
+        try:
+            if len(cells) != 6:
+                raise ValueError
+            items.append(Item.new(int(cells[1]), cells[4], cells[3], int(cells[2])))
+        except (ValueError, StoreError):
+            raise StoreError(f"line {number} is not a valid table row") from None
+    return items

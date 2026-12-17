@@ -1,0 +1,23 @@
+TASK = "count errors and warnings in log files"
+
+
+def analyze(root, options):
+    """Read every .log and .txt file and count lines containing ERROR or WARN.
+    The first findings are listed as notes; the rest are only counted."""
+    report = Report()
+    for path in files_in(root):
+        if path.suffix.lower() not in (".log", ".txt"):
+            continue
+        report.scanned += 1
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for number, line in enumerate(text.splitlines(), 1):
+            if "ERROR" in line:
+                level = "errors"
+            elif "WARN" in line:
+                level = "warnings"
+            else:
+                continue
+            report.count(level)
+            if len(report.actions) < NOTES_LIMIT:
+                report.actions.append(Action("note", text=f"{path.name}:{number}: {line.strip()}"))
+    return report

@@ -1,8 +1,13 @@
-//! @@title@@ inspects a folder and can tidy it.
+//! @@title@@ inspects a folder and can tidy it, from a browser window or the terminal.
 //!
 //! The job is "@@slot.core.name@@" (@@slot.core.desc@@) and results are handled
 //! by "@@slot.pipeline.name@@" (@@slot.pipeline.desc@@). Nothing on disk changes
 //! unless [`Options::apply`] is set.
+
+@@platform.rust_guard@@
+
+pub mod app;
+pub mod gui;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -132,7 +137,8 @@ pub fn run(root: &Path, options: &Options) -> io::Result<Report> {
 
 @@> pipeline@@
 
-fn create_samples(dir: &Path) -> io::Result<()> {
+/// Write a few sample files into `dir` so the tool can be tried safely.
+pub fn create_samples(dir: &Path) -> io::Result<()> {
     fs::create_dir_all(dir)?;
     fs::write(dir.join("Holiday Photo.PNG"), b"png")?;
     fs::write(dir.join("notes.txt"), "remember WARN levels\n")?;

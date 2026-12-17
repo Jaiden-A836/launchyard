@@ -1,0 +1,12 @@
+QUERY_HELP = "list entries at or above a minimum value, highest first (default 0)"
+SMOKE_ARG = "1"
+
+
+def query(items, arg):
+    """Entries whose value is at least `arg` (a number, default 0), highest value
+    first and oldest first among equals."""
+    try:
+        minimum = int(arg.strip())
+    except ValueError:
+        minimum = 0
+    return sorted((i for i in items if i.priority >= minimum), key=lambda i: (-i.priority, i.id))

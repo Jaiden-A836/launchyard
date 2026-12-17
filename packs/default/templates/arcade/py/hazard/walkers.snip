@@ -1,0 +1,22 @@
+def spawn_enemies(game, count):
+    """Walkers stand on floors and platforms and turn around at edges and walls."""
+    cells = standing_cells(game)
+    if not cells:
+        return
+    for _ in range(count):
+        x, y = cells[roll(game.rng, 0, len(cells) - 1)]
+        walker = Hazard(x, y, 1 if game.rng.random() < 0.5 else -1, 0, 1)
+        game.hazards.append(walker)
+
+
+def advance_hazards(game):
+    """Walkers move every other tick at first and every tick from level four on."""
+    if not game.every(2) and game.wave < 4:
+        return
+    for walker in game.hazards:
+        nx = walker.x + walker.dx
+        supported = (nx, walker.y + 1) in game.walls
+        if game.is_wall(nx, walker.y) or not supported:
+            walker.dx = -walker.dx
+        else:
+            walker.x = nx

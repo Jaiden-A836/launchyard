@@ -1,0 +1,44 @@
+/// Rows that carry traffic: every other row between the start and the far side.
+fn lane_rows() -> Vec<i32> {
+    (1..HEIGHT - 1).step_by(2).collect()
+}
+
+/// Every lane starts with a few cars spread out along it.
+fn seed_hazards(game: &mut Game) {
+    for (lane, row) in lane_rows().into_iter().enumerate() {
+        let direction = if lane & 1 == 0 { 1 } else { -1 };
+        let cars = HAZARD_BASE.min(WIDTH as usize / 3).max(1);
+        let gap = WIDTH / cars as i32;
+        let offset = roll(&mut game.rng, 0, gap - 1);
+        for car in 0..cars as i32 {
+            let pos = Pos {
+                x: (offset + car * gap) % WIDTH,
+                y: row,
+            };
+            game.hazards.push(Hazard::new(pos, direction, 0));
+        }
+    }
+}
+
+/// Every level adds a car to a random lane.
+fn add_hazard(game: &mut Game) {
+    let rows = lane_rows();
+    let row = rows[roll(&mut game.rng, 0, rows.len() as i32 - 1) as usize];
+    let direction = if row & 2 == 0 { -1 } else { 1 };
+    let x = roll(&mut game.rng, 0, WIDTH - 1);
+    game.hazards.push(Hazard::new(Pos { x, y: row }, direction, 0));
+}
+
+/// Cars drive along their lane and come back on the other side. Some lanes are slower
+/// until level four.
+fn advance_hazards(game: &mut Game) {
+    let all_fast = game.wave >= 4;
+    let mut hazards = std::mem::take(&mut game.hazards);
+    for car in &mut hazards {
+        let slow = !all_fast && (car.pos.y / 2) % 3 == 1 && !game.every(2);
+        if !slow {
+            car.pos.x = (car.pos.x + car.dx).rem_euclid(WIDTH);
+        }
+    }
+    game.hazards = hazards;
+}

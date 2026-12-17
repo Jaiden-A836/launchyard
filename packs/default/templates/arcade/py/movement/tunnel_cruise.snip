@@ -1,0 +1,20 @@
+WRAP = True
+
+
+def move_player(game, command):
+    """The player keeps moving the way they were going; a turn is taken as soon as the way is open."""
+    dx, dy = DIRECTIONS.get(command, (0, 0))
+    if dx and dy:
+        dx = 0
+    if (dx, dy) != (0, 0):
+        game.aux[DESIRED_X], game.aux[DESIRED_Y] = dx, dy
+    desired = (game.aux[DESIRED_X], game.aux[DESIRED_Y])
+    for direction in (desired, (game.vx, game.vy)):
+        if direction == (0, 0):
+            continue
+        nxt = neighbor(game, (game.px, game.py), direction)
+        if nxt is not None:
+            game.px, game.py = nxt
+            game.vx, game.vy = direction
+            return
+    game.vx = game.vy = 0

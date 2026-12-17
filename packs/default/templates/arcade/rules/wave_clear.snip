@@ -1,3 +1,8 @@
+/// Lives at the start of a game.
+pub const MAX_LIVES: u32 = 1;
+/// Label of the countdown, empty because this game has none.
+pub const TIMER_LABEL: &str = "";
+
 const WAVES: u32 = @@param.waves@@;
 
 /// Each wave has one more target than the one before.
@@ -24,6 +29,7 @@ fn evaluate_rules(game: &mut Game) {
             return;
         }
         game.wave += 1;
+        game.event = "level";
         spawn_targets(game);
     }
     if game.turn >= TURN_LIMIT {

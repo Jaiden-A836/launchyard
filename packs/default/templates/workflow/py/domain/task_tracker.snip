@@ -1,0 +1,10 @@
+NOUN = "task"
+PRIORITY_LABEL = "priority"
+DEFAULT_TAG = "todo"
+DEFAULT_PRIORITY = 3
+MAX_PRIORITY = 5
+
+
+def describe(item):
+    """One line of text for an entry."""
+    return f"[{item.id}] P{item.priority} #{item.tag} {item.title}"

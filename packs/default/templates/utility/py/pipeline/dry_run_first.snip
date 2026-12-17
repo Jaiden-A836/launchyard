@@ -1,0 +1,18 @@
+MODE = "preview first: nothing changes until --apply is given"
+
+
+def execute(root, report, options):
+    if options.apply:
+        apply_actions(report)
+
+
+def render(report):
+    """A readable summary: counters, then every step, then what happened."""
+    lines = [f"scanned {report.scanned} file(s)"]
+    lines += [f"  {key}: {value}" for key, value in report.counts.items()]
+    lines += [f"  {format_action(action)}" for action in report.actions]
+    if report.applied:
+        lines.append(f"applied {report.applied} change(s)")
+    else:
+        lines.append("preview only; run again with --apply to make the changes")
+    return "\n".join(lines) + "\n"

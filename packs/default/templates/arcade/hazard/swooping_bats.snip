@@ -1,0 +1,45 @@
+/// Bats hover above the ground and can be stomped.
+fn spawn_enemies(game: &mut Game, count: usize) {
+    for index in 0..count {
+        let pos = Pos {
+            x: roll(&mut game.rng, 8, WIDTH - 6),
+            y: roll(&mut game.rng, (HEIGHT - 7).max(1), HEIGHT - 3),
+        };
+        if game.walls.contains(&pos) {
+            continue;
+        }
+        let mut bat = Hazard::new(pos, if index & 1 == 0 { 1 } else { -1 }, 1);
+        bat.state = 1;
+        game.hazards.push(bat);
+    }
+}
+
+/// Bats fly sideways, bounce at walls and bob up and down.
+fn advance_hazards(game: &mut Game) {
+    if !game.every(2) && game.wave < 4 {
+        return;
+    }
+    let (low, high) = ((HEIGHT - 7).max(1), HEIGHT - 3);
+    let mut hazards = std::mem::take(&mut game.hazards);
+    for bat in &mut hazards {
+        let next = Pos {
+            x: bat.pos.x + bat.dx,
+            y: bat.pos.y,
+        };
+        if game.is_wall(next) {
+            bat.dx = -bat.dx;
+        } else {
+            bat.pos = next;
+        }
+        let bobbed = Pos {
+            x: bat.pos.x,
+            y: bat.pos.y + bat.dy,
+        };
+        if bobbed.y < low || bobbed.y > high || game.is_wall(bobbed) {
+            bat.dy = -bat.dy;
+        } else {
+            bat.pos = bobbed;
+        }
+    }
+    game.hazards = hazards;
+}

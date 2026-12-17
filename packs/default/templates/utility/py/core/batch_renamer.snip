@@ -1,0 +1,45 @@
+TASK = "give files clean, predictable names"
+
+
+def normalize(text):
+    """Lowercase letters and digits separated by single dashes."""
+    out = ""
+    for char in text:
+        if char.isalnum():
+            out += char.lower()
+        elif out and not out.endswith("-"):
+            out += "-"
+    return out.rstrip("-")
+
+
+def clean_name(path, prefix):
+    name = normalize(path.stem)[:NAME_MAX] or "file"
+    if prefix and not name.startswith(prefix):
+        name = prefix + name
+    return name + path.suffix.lower()
+
+
+def analyze(root, options):
+    """Plan a rename for every file whose name is not already clean, never reusing
+    a name that exists or is already planned."""
+    report = Report()
+    text = normalize(options.prefix)
+    prefix = text + "-" if text else ""
+    files = files_in(root)
+    used = {path.name.lower() for path in files}
+    for path in files:
+        report.scanned += 1
+        wanted = clean_name(path, prefix)
+        if wanted == path.name:
+            report.count("unchanged")
+            continue
+        used.discard(path.name.lower())
+        candidate, suffix = wanted, 2
+        stem, dot, extension = wanted.rpartition(".")
+        while candidate.lower() in used:
+            candidate = f"{stem}-{suffix}.{extension}" if dot else f"{wanted}-{suffix}"
+            suffix += 1
+        used.add(candidate.lower())
+        report.count("renamed")
+        report.actions.append(Action("rename", path, path.with_name(candidate)))
+    return report

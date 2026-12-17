@@ -1,0 +1,14 @@
+MAX_LIVES = 1
+TIMER_LABEL = ""
+PUSH_UP = False
+
+
+def evaluate_rules(game):
+    """Every tick survived scores a point and every hundred ticks the game moves up a level.
+    Coins are worth twenty-five points."""
+    game.score += 1
+    take_coins(game, 25)
+    top_up_coins(game)
+    if game.every(100):
+        game.wave += 1
+        game.event = "level"

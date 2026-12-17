@@ -1,0 +1,28 @@
+MAX_LIVES = 1
+TIMER_LABEL = ""
+
+
+GOAL = @@param.goal@@
+HIT_PENALTY = @@param.penalty@@
+
+
+def spawn_target(game):
+    game.targets.append(random_cell(game, 0, HEIGHT - 1))
+
+
+def spawn_targets(game):
+    for _ in range(TARGET_COUNT):
+        spawn_target(game)
+
+
+def evaluate_rules(game):
+    """Targets are worth ten points and respawn. A hazard hit costs points. When the
+    turns run out the game is won if the score reached the goal."""
+    collected = game.collect_targets()
+    game.score += collected * 10
+    for _ in range(collected):
+        spawn_target(game)
+    if game.hazard_hit():
+        game.score = max(game.score - HIT_PENALTY, 0)
+    if game.turn >= TURN_LIMIT:
+        game.status = WON if game.score >= GOAL else LOST

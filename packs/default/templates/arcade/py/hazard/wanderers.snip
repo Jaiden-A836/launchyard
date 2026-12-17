@@ -1,0 +1,5 @@
+def choose_direction(game, ghost, index, options):
+    """Ghosts mostly pick a random way at junctions and sometimes turn towards the player."""
+    if game.rng.random() < 0.25:
+        return min(options, key=lambda d: distance(neighbor(game, (ghost.x, ghost.y), d) or (ghost.x, ghost.y), (game.px, game.py)))
+    return options[roll(game.rng, 0, len(options) - 1)]

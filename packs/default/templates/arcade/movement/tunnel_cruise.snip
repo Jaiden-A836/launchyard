@@ -1,0 +1,26 @@
+/// Whether the left and right edges are linked by a tunnel; they are here.
+const WRAP: bool = true;
+
+/// The player keeps moving the way they were going; a turn is taken as soon as the way is open.
+fn move_player(game: &mut Game, input: Input) {
+    let (mut dx, dy) = input.axis();
+    if dx != 0 && dy != 0 {
+        dx = 0;
+    }
+    if (dx, dy) != (0, 0) {
+        game.aux[DESIRED_X] = dx;
+        game.aux[DESIRED_Y] = dy;
+    }
+    let desired = (game.aux[DESIRED_X], game.aux[DESIRED_Y]);
+    for dir in [desired, game.velocity] {
+        if dir == (0, 0) {
+            continue;
+        }
+        if let Some(next) = neighbor(game, game.player, dir) {
+            game.player = next;
+            game.velocity = dir;
+            return;
+        }
+    }
+    game.velocity = (0, 0);
+}

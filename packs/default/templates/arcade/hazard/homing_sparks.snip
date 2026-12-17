@@ -3,7 +3,7 @@ const SPARK_PERIOD: u32 = @@param.spark_period@@;
 /// Sparks appear in the top third of the field.
 fn spawn_hazard(game: &mut Game) {
     let pos = random_cell(game, 0, HEIGHT / 3);
-    game.hazards.push(Hazard { pos, dx: 0, dy: 0 });
+    game.hazards.push(Hazard::new(pos, 0, 0));
 }
 
 /// Every few turns each spark takes one step along the longer axis towards the player.

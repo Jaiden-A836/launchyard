@@ -1,0 +1,10 @@
+NOUN = "note"
+PRIORITY_LABEL = "pin level"
+DEFAULT_TAG = "idea"
+DEFAULT_PRIORITY = 0
+MAX_PRIORITY = 3
+
+
+def describe(item):
+    """One line of text for an entry; pinned notes end with one star per level."""
+    return f"{item.id}. {item.title} (#{item.tag}) {'*' * item.priority}".rstrip()

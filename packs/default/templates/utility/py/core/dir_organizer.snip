@@ -1,0 +1,32 @@
+TASK = "sort files into folders by type"
+
+CATEGORIES = {
+    "images": ("png", "jpg", "jpeg", "gif", "webp", "svg"),
+    "documents": ("pdf", "doc", "docx", "txt", "md", "rtf"),
+    "code": ("rs", "py", "js", "ts", "c", "go", "java"),
+    "archives": ("zip", "tar", "gz", "7z"),
+    "logs": ("log",),
+}
+
+
+def category(path):
+    extension = path.suffix.lstrip(".").lower()
+    for name, extensions in CATEGORIES.items():
+        if extension in extensions:
+            return name
+    return "other"
+
+
+def analyze(root, options):
+    """Plan one move per file into a folder named after its category."""
+    report = Report()
+    for path in files_in(root):
+        report.scanned += 1
+        folder = category(path)
+        report.count(folder)
+        target = root / folder / path.name
+        if target.exists():
+            report.actions.append(Action("note", text=f"skipped {path.name}: already in {folder}"))
+        else:
+            report.actions.append(Action("move", path, target))
+    return report

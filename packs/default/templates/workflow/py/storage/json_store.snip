@@ -1,0 +1,18 @@
+def encode(items):
+    """One JSON object per line."""
+    return "".join(
+        json.dumps({"id": i.id, "title": i.title, "tag": i.tag, "priority": i.priority}) + "\n" for i in items
+    )
+
+
+def decode(text):
+    items = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+            items.append(Item.new(row["id"], row["title"], row["tag"], row["priority"]))
+        except (ValueError, KeyError, TypeError):
+            raise StoreError(f"line {number} is not a valid record") from None
+    return items

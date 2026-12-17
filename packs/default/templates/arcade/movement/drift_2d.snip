@@ -8,13 +8,7 @@ fn snap_x(x: i32) -> i32 {
 /// Input accelerates the player, momentum carries them on, and friction slows
 /// them down on any axis without input. Hitting a wall stops that axis.
 fn apply_movement(game: &mut Game, input: Input) {
-    let (ax, ay) = match input {
-        Input::Up => (0, -1),
-        Input::Down => (0, 1),
-        Input::Left => (-1, 0),
-        Input::Right => (1, 0),
-        Input::Wait => (0, 0),
-    };
+    let (ax, ay) = input.axis();
     let accelerate = |speed: i32, push: i32| {
         if push == 0 {
             speed - speed.signum()

@@ -1,0 +1,8 @@
+/// Every ghost heads straight for the player at each junction.
+fn choose_direction(game: &mut Game, ghost: Hazard, _index: usize, options: &[(i32, i32)]) -> (i32, i32) {
+    options
+        .iter()
+        .copied()
+        .min_by_key(|dir| distance(neighbor(game, ghost.pos, *dir).unwrap_or(ghost.pos), game.player))
+        .unwrap_or((0, 0))
+}
