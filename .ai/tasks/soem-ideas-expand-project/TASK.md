@@ -2,7 +2,7 @@
 
 <!-- Rendered from task.json. Change it with `dotfiles ai task`, not by editing this file. -->
 
-Status: active · started 2026-12-17 08:16 · updated 2026-12-17 09:05
+Status: active · started 2026-12-17 08:16 · updated 2026-12-17 11:43
 
 ## Goal
 
@@ -39,10 +39,24 @@ To do last: please provide 3 test/throwaaawy proejcts(without remote repo) that 
 - Done: 0 of 9 steps.
 - Next: step 1, Dev tools speicfc to dev unopitmized builds; doesnt create the gh repo (unless it's a test throwaway repo that can be discarded very easily or automatically), names the porject with 'test<number>' or
 - Steps marked draft were split from the prompt; replace them with `dotfiles ai task plan ...`.
-- Files touched: `packs/default/templates/shared/gui.rs.tpl`, `packs/default/templates/arcade/audio.rs.tpl`, `src/docs.rs`
+- Files touched: `packs/default/templates/shared/gui.rs.tpl`, `packs/default/templates/arcade/audio.rs.tpl`, `src/docs.rs`, `src/cli.rs`, `docs/COMMANDS.md`, `src/queue.rs`
 
 ## Log
 
 - 2026-12-17 08:45 prompt: <task-notification> <task-id>bmx6jpz2u</task-id> <tool-use-id>toolu_014GYoQDJ821F7wfBT6W6K6p</tool-use-id> <output-file>/private/tmp/claude-
 - 2026-12-17 08:48 edited 3: packs/default/templates/shared/gui.rs.tpl, packs/default/templates/arcade/audio.rs.tpl, src/docs.rs
 - 2026-12-17 09:05 prompt: PERFECT! # now my feedback ## The good: 1. Sounds work 2. seems profesional enough (i didnt check docs, but since you are better at formatti
+- 2026-12-17 09:25 prompt: <task-notification> <task-id>bqjyrq2wm</task-id> <tool-use-id>toolu_01GjmzstPnjGkPckLUMwPZn5</tool-use-id> <output-file>/private/tmp/claude-
+- 2026-12-17 09:25 prompt: <task-notification> <task-id>byutlq0ps</task-id> <tool-use-id>toolu_01KKW4CVx3jcCYebCYru9gNu</tool-use-id> <output-file>/private/tmp/claude-
+- 2026-12-17 09:25 prompt: <task-notification> <task-id>bxn5zk1ae</task-id> <tool-use-id>toolu_019ZkFpAknQQTmbuSm1aYcmx</tool-use-id> <output-file>/private/tmp/claude-
+- 2026-12-17 09:35 prompt: PERFECT! now please acutally tweak the *arcade* games, ebcasue it's literally always the exact same game, instead do this: maybe there's mar
+- 2026-12-17 11:20 prompt: Using this tool: I want you to create 100+ proejcts that are comemrical ready. all you need to do is use the correct tools (CLI) and it'll w
+- 2026-12-17 11:25 prompt: <task-notification> <task-id>beie99gtj</task-id> <tool-use-id>toolu_01UgH1uzXMGwN3mnpQLR3rW5</tool-use-id> <output-file>/private/tmp/claude-
+- 2026-12-17 11:30 prompt: ok but none of them are pushed, none created even any public github repos remotely, pelase fix that
+- 2026-12-17 11:34 prompt: Ok then just fix it: It shoudlnt take hours, it needs to push/create the github repos remotely.. I dont know why the fuck it would take so d
+- 2026-12-17 11:36 prompt: Idea: setup a quick little backgorund script that continuously tries and push to a remote github repo.. it should cehck osncantly until 100%
+- 2026-12-17 11:37 prompt: Idea for background job to add: it dyncamially changes the time on how much it pushes to the github repo, and dynmically change the amount (
+- 2026-12-17 11:37 prompt: <task-notification> <task-id>bu409fgk6</task-id> <tool-use-id>toolu_01VZJ496yge7VfmvUYAhoPmB</tool-use-id> <output-file>/private/tmp/claude-
+- 2026-12-17 11:41 prompt: please do this: add it to our workign proejct so that it is built in and handled autoamtically... this would be a great automic system. sinc
+- 2026-12-17 11:43 edited 3: src/queue.rs, src/cli.rs, docs/COMMANDS.md
+- 2026-12-17 11:43 edited 1: src/queue.rs
